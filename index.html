@@ -139,9 +139,140 @@ async function loadCloud(){
  $('storageStatus').textContent='Connected — tasks and both finance books sync to the cloud.';
  $('accountStatus').textContent=session.user.email||'Signed in';
 }
-function addBubble(s,c=''){let d=document.createElement('div');d.className='bubble '+c;d.textContent=s;$('chat').append(d);$('chat').scrollTop=$('chat').scrollHeight}
-function answer(q){q=q.toLowerCase();if(q.includes('task'))return `You have ${data.tasks.filter(t=>!t.done).length} pending tasks and ${data.tasks.filter(t=>t.done).length} completed tasks.`;if(q.includes('personal'))return `Your personal balance is ${money(balance('personal'))}.`;if(q.includes('business'))return `Your business balance is ${money(balance('business'))}.`;if(q.includes('income')||q.includes('expense')){let a=data.transactions.reduce((s,t)=>{s[t.type]+=Number(t.amount);return s},{income:0,expense:0});return `Across both books: income ${money(a.income)}, expenses ${money(a.expense)}.`}return `I can summarize your tasks, personal balance, business balance, income and expenses. Try asking “How many tasks do I have?”`}
-$('chatForm').onsubmit=e=>{e.preventDefault();let q=$('chatInput').value.trim();addBubble(q,'me');addBubble(answer(q));$('chatInput').value=''};
+// KELVIN LANGUAGE CORE 1.0
+function answer(q) {
+  const s = String(q || '')
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const has = (...words) => words.some(w => s.includes(w));
+
+  const pending = data.tasks.filter(t => !t.done);
+  const completed = data.tasks.filter(t => t.done);
+
+  const personal = data.transactions.filter(t => t.kind === 'personal');
+  const business = data.transactions.filter(t => t.kind === 'business');
+
+  const total = (entries, type) =>
+    entries.filter(t => !type || t.type === type)
+      .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+  // Greetings
+  if (/^(hi|hello|hey|habari|mambo|niaje|sasa|good morning|good afternoon|good evening)$/.test(s)) {
+    return 'Hello! It is lovely to talk with you. How can I help you today?';
+  }
+
+  if (has('how are you', 'how are things', 'uko aje', 'habari yako')) {
+    return 'I am doing well and ready to help. How is your day going?';
+  }
+
+  if (has('thank you', 'thanks', 'asante', 'shukran')) {
+    return 'You are most welcome! I am always ready to help.';
+  }
+
+  if (has('who are you', 'your name', 'introduce yourself')) {
+    return 'I am KELVIN AI, your personal and business assistant. I can help organise your day and understand your financial records.';
+  }
+
+  // Help and capabilities
+  if (has('what can you do', 'help me', 'your abilities', 'what do you understand')) {
+    return 'I can help you with daily tasks, completed work, personal finances, business finances, income, expenses and balances. You can ask me naturally, just as you would ask another person.';
+  }
+
+  // Tasks
+  if (has('task', 'tasks', 'todo', 'to do', 'my day', 'schedule', 'duties',
+    'nisaidie kupanga siku', 'kazi zangu', 'majukumu')) {
+
+    if (has('completed', 'finished', 'done', 'nimemaliza')) {
+      return `You have completed ${completed.length} tasks. You still have ${pending.length} pending tasks.`;
+    }
+
+    if (has('how many', 'number', 'count', 'remaining', 'left', 'pending')) {
+      return `You have ${pending.length} pending tasks and ${completed.length} completed tasks.`;
+    }
+
+    if (pending.length === 0) {
+      return 'You have no pending tasks. Well done!';
+    }
+
+    return `You have ${pending.length} pending tasks. Your next priorities are: ${pending.slice(0, 5).map((t, i) => `${i + 1}. ${t.title}`).join('; ')}.`;
+  }
+
+  // Identify the requested financial book
+  const book = has('personal', 'my own', 'privately', 'binafsi', 'yangu binafsi')
+    ? 'personal'
+    : has('business', 'biashara', 'company', 'shop', 'businesses')
+      ? 'business'
+      : null;
+
+  const entries = book === 'personal' ? personal
+    : book === 'business' ? business
+      : data.transactions;
+
+  const bookName = book === 'personal' ? 'personal'
+    : book === 'business' ? 'business'
+      : 'combined';
+
+  // Balance enquiries
+  if (has('balance', 'how much money', 'how much do i have',
+    'available money', 'pesa zangu', 'my money', 'net worth')) {
+
+    if (book) {
+      return `Your ${bookName} balance is ${money(balance(book))}.`;
+    }
+
+    return `Your combined personal and business balance is ${money(balance('personal') + balance('business'))}. Your personal balance is ${money(balance('personal'))}, and your business balance is ${money(balance('business'))}.`;
+  }
+
+  // Income enquiries
+  if (has('income', 'earned', 'earnings', 'revenue', 'sales', 'money received', 'mapato')) {
+    return `Your ${bookName} income recorded is ${money(total(entries, 'income'))}.`;
+  }
+
+  // Expense enquiries
+  if (has('expense', 'expenses', 'spent', 'spending', 'cost', 'costs',
+    'paid out', 'money used', 'matumizi')) {
+    return `Your ${bookName} expenses recorded are ${money(total(entries, 'expense'))}.`;
+  }
+
+  // Transaction enquiries
+  if (has('transaction', 'transactions', 'financial records', 'records')) {
+    return `I found ${entries.length} transactions in your ${bookName} records: income of ${money(total(entries, 'income'))} and expenses of ${money(total(entries, 'expense'))}.`;
+  }
+
+  // General financial summary
+  if (has('finance', 'financial summary', 'money summary', 'my finances', 'pesa')) {
+    return `Here is your financial summary. Personal balance: ${money(balance('personal'))}. Business balance: ${money(balance('business'))}. Combined balance: ${money(balance('personal') + balance('business'))}.`;
+  }
+
+  // Time and date
+  if (has('what time', 'current time', 'time is it')) {
+    return 'The time on your device is ' + new Date().toLocaleTimeString();
+  }
+
+  if (has('what date', 'today date', 'todays date', 'what day')) {
+    return 'Today is ' + new Date().toLocaleDateString('en-KE', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+  }
+
+  // Unknown questions
+  return 'I am still learning how to understand that expression. Try asking me in another way. You can ask about your tasks, personal money, business money, income, expenses or balances.';
+}
+
+// Conversation handler
+$('chatForm').onsubmit = e => {
+  e.preventDefault();
+  const q = $('chatInput').value.trim();
+  if (!q) return;
+
+  addBubble(q, 'me');
+  addBubble(answer(q));
+  $('chatInput').value = '';
+};
 $('voiceBtn').onclick=()=>{if(!('speechSynthesis'in window)){alert('Voice is not supported by this browser.');return}let u=new SpeechSynthesisUtterance('Hello. I am KELVIN AI. How can I help you today?');u.lang='en-KE';let v=speechSynthesis.getVoices().find(x=>/female|woman/i.test(x.name));if(v)u.voice=v;speechSynthesis.speak(u)};
 $('exportBtn').onclick=()=>download('kelvin-ai-backup.json',JSON.stringify(data,null,2),'application/json');
 $('csvBtn').onclick=()=>{let rows=[['Book','Type','Amount KES','Category','Date','Note'],...data.transactions.map(t=>[t.kind,t.type,t.amount,t.category,t.date,t.note])];download('kelvin-ai-transactions.csv',rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
