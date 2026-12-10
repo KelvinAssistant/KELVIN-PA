@@ -19,6 +19,13 @@ form{display:grid;gap:10px;margin-top:12px}input,select,textarea{width:100%;padd
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 @media(min-width:720px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.welcome h1{font-size:30px}}
 @media(max-width:420px){main{padding:15px 12px 80px}.row{grid-template-columns:1fr}.metric{font-size:20px}}
+#kelvin-login{position:fixed;inset:0;z-index:999999;background:#071426;color:white;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif}
+#kelvin-login .panel{width:100%;max-width:390px;padding:26px;background:#102440;border:1px solid #294564;border-radius:18px}
+#kelvin-login input,#kelvin-login button{width:100%;padding:13px;margin:7px 0;border-radius:9px;font-size:15px;box-sizing:border-box}
+#kelvin-login input{background:#081a30;color:white;border:1px solid #294564}
+#kelvin-login button{background:#3988ff;color:white;border:0;font-weight:bold}
+#kelvin-login .secondary{background:#294564}
+#kelvin-login p{color:#b9cce2;line-height:1.5}
 </style></head>
 <body>
 <header><div><div class="brand">KELVIN <span>AI</span></div><div class="sub">PERSONAL & BUSINESS COMMAND CENTRE</div></div><button class="btn small" id="voiceBtn">🔊 Voice</button></header>
@@ -37,178 +44,127 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <div class="layout" style="margin-top:14px"><div class="card"><div class="sectionhead"><h2>Recent activity</h2></div><div id="recent" class="list"><div class="muted">Your transactions will appear here.</div></div></div><div class="card"><div class="sectionhead"><h2>Today's priorities</h2><button class="btn small" data-goto="tasks">Open tasks</button></div><div id="priority" class="list"></div></div></div>
 </section>
 <section id="tasks"><div class="sectionhead"><h2>Daily tasks</h2></div><div class="card"><form id="taskForm"><div class="field"><label>Task</label><input id="taskTitle" required placeholder="e.g. Follow up with a client"></div><div class="row"><div class="field"><label>Due date</label><input id="taskDate" type="date"></div><div class="field"><label>Priority</label><select id="taskPriority"><option>Normal</option><option>High</option><option>Urgent</option></select></div></div><button class="btn primary">Add task</button></form></div><div id="tasksList" class="list"></div></section>
-<section id="personal"><div class="sectionhead"><h2>Personal finances</h2><span class="muted">KES</span></div><div class="card"><form id="personalForm"><div class="row"><div class="field"><label>Type</label><select id="ptype"><option value="income">Income</option><option value="expense">Expense</option></select></div><div class="field"><label>Amount (KES)</label><input id="pamount" type="number" min="1" required placeholder="0"></div></div><div class="row"><div class="field"><label>Category</label><input id="pcat" required placeholder="e.g. Food, salary"></div><div class="field"><label>Date</label><input id="pdate" type="date" required></div></div><div class="field"><label>Note (optional)</label><input id="pnote" placeholder="Details"></div><button class="btn primary">Save personal transaction</button></form></div><div id="personalList" class="list"></div></section>
-<section id="business"><div class="sectionhead"><h2>Business finances</h2><span class="muted">KES</span></div><div class="card"><form id="businessForm"><div class="row"><div class="field"><label>Type</label><select id="btype"><option value="income">Income</option><option value="expense">Expense</option></select></div><div class="field"><label>Amount (KES)</label><input id="bamount" type="number" min="1" required placeholder="0"></div></div><div class="row"><div class="field"><label>Category</label><input id="bcat" required placeholder="e.g. Sales, stock"></div><div class="field"><label>Date</label><input id="bdate" type="date" required></div></div><div class="field"><label>Note (optional)</label><input id="bnote" placeholder="Details"></div><button class="btn primary">Save business transaction</button></form></div><div id="businessList" class="list"></div></section>
-<section id="assistant"><div class="sectionhead"><h2>Talk to KELVIN AI</h2></div><div class="card"><div class="chat" id="chat"><div class="bubble">Hello. I'm KELVIN AI. I can summarize the information you've entered in this app.</div></div><form class="chatform" id="chatForm"><input id="chatInput" placeholder="Ask about tasks or finances…" required><button class="btn primary">Send</button></form><div class="notice">This first release uses built-in summaries, not a live cloud AI model yet. The AI connection will be added in the next setup stage.</div></div></section>
-<section id="settings"><div class="sectionhead"><h2>Settings</h2></div><div class="card"><p><b>Currency:</b> Kenyan Shilling (KES)</p><p><b>Storage:</b> This first release saves data in this browser on this device.</p><p><b>Install:</b> Use your browser menu and choose <b>Add to Home screen</b> after publishing the app online.</p><button class="btn" id="exportBtn">Export backup (JSON)</button> <button class="btn" id="csvBtn">Export transactions (CSV)</button><div class="notice">Cloud sync, sign-in, WhatsApp, email, SMS, calling and live AI are not connected yet. We'll add these safely after the app is online.</div></div></section>
-<footer>KELVIN AI · Fresh starter release · Keep backups of important records</footer>
+<section id="personal"><div class="sectionhead"><h2>Personal finances</h2><span class="muted">KES</span></div><div class="card"><form id="personalForm"><div class="row"><div class="field"><label>Type</label><select id="ptype"><option value="income">Income</option><option value="expense">Expense</option></select></div><div class="field"><label>Amount (KES)</label><input id="pamount" type="number" min="1" step="0.01" required placeholder="0"></div></div><div class="row"><div class="field"><label>Category</label><input id="pcat" required placeholder="e.g. Food, salary"></div><div class="field"><label>Date</label><input id="pdate" type="date" required></div></div><div class="field"><label>Note (optional)</label><input id="pnote" placeholder="Details"></div><button class="btn primary">Save personal transaction</button></form></div><div id="personalList" class="list"></div></section>
+<section id="business"><div class="sectionhead"><h2>Business finances</h2><span class="muted">KES</span></div><div class="card"><form id="businessForm"><div class="row"><div class="field"><label>Type</label><select id="btype"><option value="income">Income</option><option value="expense">Expense</option></select></div><div class="field"><label>Amount (KES)</label><input id="bamount" type="number" min="1" step="0.01" required placeholder="0"></div></div><div class="row"><div class="field"><label>Category</label><input id="bcat" required placeholder="e.g. Sales, stock"></div><div class="field"><label>Date</label><input id="bdate" type="date" required></div></div><div class="field"><label>Note (optional)</label><input id="bnote" placeholder="Details"></div><button class="btn primary">Save business transaction</button></form></div><div id="businessList" class="list"></div></section>
+<section id="assistant"><div class="sectionhead"><h2>Talk to KELVIN AI</h2></div><div class="card"><div class="chat" id="chat"><div class="bubble">Hello. I'm KELVIN AI. I can summarize the information you've entered in this app.</div></div><form class="chatform" id="chatForm"><input id="chatInput" placeholder="Ask about tasks or finances…" required><button class="btn primary">Send</button></form><div class="notice">This release provides built-in summaries. A live AI model connection is not enabled yet.</div></div></section>
+<section id="settings"><div class="sectionhead"><h2>Settings</h2></div><div class="card"><p><b>Currency:</b> Kenyan Shilling (KES)</p><p><b>Storage:</b> <span id="storageStatus">Connecting to secure cloud storage…</span></p><p><b>Account:</b> <span id="accountStatus">Checking sign-in…</span></p><p><b>Install:</b> Use your browser menu and choose <b>Add to Home screen</b> after publishing the app online.</p><button class="btn" id="exportBtn">Export backup (JSON)</button> <button class="btn" id="csvBtn">Export transactions (CSV)</button><div class="notice">Your records are private to your signed-in account through Supabase row-level security. Keep regular backups of important records.</div><button class="btn" id="signOutBtn" style="margin-top:12px">Sign out</button></div></section>
+<footer>KELVIN AI · Cloud-connected release · Keep backups of important records</footer>
 </main>
+<div id="login-root"></div>
 <script>
-// KELVIN AI - Supabase connection
-(async function () {
-  const { createClient } = await import(
-    'https://esm.sh/@supabase/supabase-js@2'
-  );
-
-  window.kelvinSupabase = createClient(
-    'https://rsbvuetgeflafdjxffwa.supabase.co',
-    'sb_publishable_IpzWs0FZhnXQIoJ6i4YKCg_UCtmezn4' 
-  );
-
-  console.log('KELVIN AI: Supabase connected');
-})();  
-const $=id=>document.getElementById(id), today=new Date().toISOString().slice(0,10);
-let data=JSON.parse(localStorage.getItem('kelvin-ai-data')||'{"tasks":[],"transactions":[]}');
+const SUPABASE_URL='https://rsbvuetgeflafdjxffwa.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_IpzWs0FZhnXQIoJ6i4YKCg_UCtmezn4';
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+let sb=null, session=null, cloudReady=false, data={tasks:[],transactions:[]};
+let localBackup;
+try{localBackup=JSON.parse(localStorage.getItem('kelvin-ai-data')||'{"tasks":[],"transactions":[]}')}catch{localBackup={tasks:[],transactions:[]}}
 $('pdate').value=$('bdate').value=today;
-function save(){localStorage.setItem('kelvin-ai-data',JSON.stringify(data));render()}
+
 function money(n){return 'KES '+Number(n||0).toLocaleString('en-KE',{maximumFractionDigits:2})}
 function balance(kind){return data.transactions.filter(t=>t.kind===kind).reduce((s,t)=>s+(t.type==='income'?1:-1)*Number(t.amount),0)}
-function transactionForm(form,kind){$(form).addEventListener('submit',e=>{e.preventDefault();let prefix=kind==='personal'?'p':'b';data.transactions.unshift({id:Date.now(),kind,type:$(prefix+'type').value,amount:Number($(prefix+'amount').value),category:$(prefix+'cat').value,date:$(prefix+'date').value,note:$(prefix+'note').value});e.target.reset();$(prefix+'date').value=today;save()})}
-transactionForm('personalForm','personal');transactionForm('businessForm','business');
-$('taskForm').addEventListener('submit',e=>{e.preventDefault();data.tasks.unshift({id:Date.now(),title:$('taskTitle').value,date:$('taskDate').value,priority:$('taskPriority').value,done:false});e.target.reset();save()});
-function taskMarkup(t){return `<div class="item"><div><b>${esc(t.title)}</b><small>${esc(t.date||'No due date')} · ${esc(t.priority)}</small></div><button class="btn small" data-task="${t.id}">${t.done?'Undo':'Done'}</button></div>`}
-function txMarkup(t){return `<div class="item"><div><b>${esc(t.category)}</b><small>${t.kind==='personal'?'Personal':'Business'} · ${esc(t.date)} ${t.note?'· '+esc(t.note):''}</small></div><span class="amount ${t.type}">${t.type==='income'?'+':'−'}${money(t.amount)}</span></div>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){ $('pbal').textContent=money(balance('personal'));$('bbal').textContent=money(balance('business'));$('remaining').textContent=data.tasks.filter(t=>!t.done).length;$('txcount').textContent=data.transactions.length;
-$('recent').innerHTML=data.transactions.slice(0,5).map(txMarkup).join('')||'<div class="muted">No transactions yet.</div>';
-$('priority').innerHTML=data.tasks.filter(t=>!t.done).slice(0,4).map(taskMarkup).join('')||'<div class="muted">No pending tasks. Add one in My day.</div>';
-$('tasksList').innerHTML=data.tasks.map(taskMarkup).join('')||'<div class="muted">No tasks yet.</div>';
-$('personalList').innerHTML=data.transactions.filter(t=>t.kind==='personal').map(txMarkup).join('')||'<div class="muted">No personal transactions yet.</div>';
-$('businessList').innerHTML=data.transactions.filter(t=>t.kind==='business').map(txMarkup).join('')||'<div class="muted">No business transactions yet.</div>';
+function taskMarkup(t){return `<div class="item"><div><b>${esc(t.title)}</b><small>${esc(t.date||'No due date')} · ${esc(t.priority||'Normal')}</small></div><button class="btn small" data-task="${esc(t.id)}">${t.done?'Undo':'Done'}</button></div>`}
+function txMarkup(t){return `<div class="item"><div><b>${esc(t.category)}</b><small>${t.kind==='personal'?'Personal':'Business'} · ${esc(t.date)} ${t.note?'· '+esc(t.note):''}</small></div><span class="amount ${t.type}">${t.type==='income'?'+':'−'}${money(t.amount)}</span></div>`}
+function render(){
+ $('pbal').textContent=money(balance('personal'));$('bbal').textContent=money(balance('business'));
+ $('remaining').textContent=data.tasks.filter(t=>!t.done).length;$('txcount').textContent=data.transactions.length;
+ $('recent').innerHTML=data.transactions.slice(0,5).map(txMarkup).join('')||'<div class="muted">No transactions yet.</div>';
+ $('priority').innerHTML=data.tasks.filter(t=>!t.done).slice(0,4).map(taskMarkup).join('')||'<div class="muted">No pending tasks. Add one in My day.</div>';
+ $('tasksList').innerHTML=data.tasks.map(taskMarkup).join('')||'<div class="muted">No tasks yet.</div>';
+ $('personalList').innerHTML=data.transactions.filter(t=>t.kind==='personal').map(txMarkup).join('')||'<div class="muted">No personal transactions yet.</div>';
+ $('businessList').innerHTML=data.transactions.filter(t=>t.kind==='business').map(txMarkup).join('')||'<div class="muted">No business transactions yet.</div>';
 }
-document.addEventListener('click',e=>{let t=e.target.closest('[data-task]');if(t){let x=data.tasks.find(a=>a.id==t.dataset.task);if(x)x.done=!x.done;save()}let g=e.target.closest('[data-goto]');if(g)go(g.dataset.goto)});
 function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
-$('chatForm').onsubmit=e=>{e.preventDefault();let q=$('chatInput').value.trim();addBubble(q,'me');let a=answer(q);addBubble(a);$('chatInput').value=''};
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-task]');
+ if(t){const task=data.tasks.find(a=>String(a.id)===t.dataset.task);if(!task)return;
+  const newDone=!task.done;
+  const {error}=await sb.from('tasks').update({is_completed:newDone}).eq('id',task.id).eq('user_id',session.user.id);
+  if(error){alert('Could not update task: '+error.message);return}
+  task.done=newDone;render();saveLocal();
+ }
+ const g=e.target.closest('[data-goto]');if(g)go(g.dataset.goto);
+});
+$('taskForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!cloudReady)return alert('Cloud storage is not ready yet. Please wait a moment.');
+ const title=$('taskTitle').value.trim(),due=$('taskDate').value,priority=$('taskPriority').value;
+ const notes='Priority: '+priority;
+ const {data:row,error}=await sb.from('tasks').insert({user_id:session.user.id,title,notes,due_date:due||null,is_completed:false}).select().single();
+ if(error){alert('Task was not saved: '+error.message);return}
+ data.tasks.unshift({id:row.id,title:row.title,date:row.due_date||'',priority,done:row.is_completed});
+ e.target.reset();render();saveLocal();
+});
+async function transactionForm(form,kind){
+ $(form).addEventListener('submit',async e=>{
+  e.preventDefault();if(!cloudReady)return alert('Cloud storage is not ready yet. Please wait a moment.');
+  const p=kind==='personal'?'p':'b';
+  const entry={user_id:session.user.id,book_type:kind,entry_type:$(p+'type').value,description:$(p+'note').value.trim()||$(p+'cat').value.trim(),category:$(p+'cat').value.trim(),amount:Number($(p+'amount').value),currency:'KES',entry_date:$(p+'date').value};
+  const {data:row,error}=await sb.from('finance_entries').insert(entry).select().single();
+  if(error){alert('Transaction was not saved: '+error.message);return}
+  data.transactions.unshift({id:row.id,kind:row.book_type,type:row.entry_type,amount:Number(row.amount),category:row.category,date:row.entry_date,note:row.description===row.category?'':row.description});
+  e.target.reset();$(p+'date').value=today;render();saveLocal();
+ });
+}
+transactionForm('personalForm','personal');transactionForm('businessForm','business');
+function saveLocal(){localStorage.setItem('kelvin-ai-data',JSON.stringify(data))}
+function mapTask(row){let priority='Normal';const m=(row.notes||'').match(/Priority:\s*(Normal|High|Urgent)/i);if(m)priority=m[1];return{id:row.id,title:row.title,date:row.due_date||'',priority,done:!!row.is_completed}}
+function mapTx(row){return{id:row.id,kind:row.book_type,type:row.entry_type,amount:Number(row.amount),category:row.category||row.description||'Other',date:row.entry_date,note:row.description&&row.description!==row.category?row.description:''}}
+async function loadCloud(){
+ $('storageStatus').textContent='Loading your private cloud records…';
+ const [tasksRes,txRes]=await Promise.all([
+  sb.from('tasks').select('*').order('created_at',{ascending:false}),
+  sb.from('finance_entries').select('*').order('entry_date',{ascending:false})
+ ]);
+ if(tasksRes.error)throw tasksRes.error;if(txRes.error)throw txRes.error;
+ const cloudTasks=tasksRes.data||[],cloudTx=txRes.data||[];
+ if(cloudTasks.length===0&&cloudTx.length===0&&(localBackup.tasks?.length||localBackup.transactions?.length)){
+  $('storageStatus').textContent='Moving existing records to your cloud account…';
+  if(localBackup.tasks.length){
+   const rows=localBackup.tasks.map(t=>({user_id:session.user.id,title:String(t.title||'Untitled task'),notes:'Priority: '+(t.priority||'Normal'),due_date:t.date||null,is_completed:!!t.done}));
+   const {error}=await sb.from('tasks').insert(rows);if(error)throw error;
+  }
+  if(localBackup.transactions.length){
+   const rows=localBackup.transactions.map(t=>({user_id:session.user.id,book_type:t.kind==='business'?'business':'personal',entry_type:t.type==='expense'?'expense':'income',description:String(t.note||t.category||'Entry'),category:String(t.category||'Other'),amount:Number(t.amount)||0,currency:'KES',entry_date:t.date||today}));
+   const {error}=await sb.from('finance_entries').insert(rows);if(error)throw error;
+  }
+  const [t2,f2]=await Promise.all([sb.from('tasks').select('*').order('created_at',{ascending:false}),sb.from('finance_entries').select('*').order('entry_date',{ascending:false})]);
+  if(t2.error)throw t2.error;if(f2.error)throw f2.error;
+  data={tasks:(t2.data||[]).map(mapTask),transactions:(f2.data||[]).map(mapTx)};
+ }else{
+  data={tasks:cloudTasks.map(mapTask),transactions:cloudTx.map(mapTx)};
+ }
+ cloudReady=true;saveLocal();render();
+ $('storageStatus').textContent='Connected — tasks and both finance books sync to the cloud.';
+ $('accountStatus').textContent=session.user.email||'Signed in';
+}
 function addBubble(s,c=''){let d=document.createElement('div');d.className='bubble '+c;d.textContent=s;$('chat').append(d);$('chat').scrollTop=$('chat').scrollHeight}
 function answer(q){q=q.toLowerCase();if(q.includes('task'))return `You have ${data.tasks.filter(t=>!t.done).length} pending tasks and ${data.tasks.filter(t=>t.done).length} completed tasks.`;if(q.includes('personal'))return `Your personal balance is ${money(balance('personal'))}.`;if(q.includes('business'))return `Your business balance is ${money(balance('business'))}.`;if(q.includes('income')||q.includes('expense')){let a=data.transactions.reduce((s,t)=>{s[t.type]+=Number(t.amount);return s},{income:0,expense:0});return `Across both books: income ${money(a.income)}, expenses ${money(a.expense)}.`}return `I can summarize your tasks, personal balance, business balance, income and expenses. Try asking “How many tasks do I have?”`}
+$('chatForm').onsubmit=e=>{e.preventDefault();let q=$('chatInput').value.trim();addBubble(q,'me');addBubble(answer(q));$('chatInput').value=''};
 $('voiceBtn').onclick=()=>{if(!('speechSynthesis'in window)){alert('Voice is not supported by this browser.');return}let u=new SpeechSynthesisUtterance('Hello. I am KELVIN AI. How can I help you today?');u.lang='en-KE';let v=speechSynthesis.getVoices().find(x=>/female|woman/i.test(x.name));if(v)u.voice=v;speechSynthesis.speak(u)};
 $('exportBtn').onclick=()=>download('kelvin-ai-backup.json',JSON.stringify(data,null,2),'application/json');
 $('csvBtn').onclick=()=>{let rows=[['Book','Type','Amount KES','Category','Date','Note'],...data.transactions.map(t=>[t.kind,t.type,t.amount,t.category,t.date,t.note])];download('kelvin-ai-transactions.csv',rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
 function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('signOutBtn').onclick=async()=>{if(confirm('Sign out of KELVIN AI?')){await sb.auth.signOut();location.reload()}};
+function showLogin(){
+ const root=$('login-root');root.innerHTML=`<div id="kelvin-login"><div class="panel"><h1 style="text-align:center;color:#69a8ff">KELVIN AI</h1><p style="text-align:center">Your personal and business assistant</p><h2 id="login-title">Welcome back</h2><form id="login-form"><input id="login-email" type="email" placeholder="Email address" required><input id="login-password" type="password" placeholder="Password" minlength="6" required><button id="login-submit">Sign in</button></form><button class="secondary" id="login-toggle">Create an account</button><button class="secondary" id="login-reset">Forgot password?</button><p id="login-message" role="status"></p></div></div>`;
+ const box=$('kelvin-login'),email=$('login-email'),password=$('login-password'),message=$('login-message'),submit=$('login-submit');let registering=false;
+ $('login-toggle').onclick=()=>{registering=!registering;$('login-title').textContent=registering?'Create your account':'Welcome back';submit.textContent=registering?'Register':'Sign in';$('login-toggle').textContent=registering?'Back to sign in':'Create an account';message.textContent=''};
+ $('login-form').onsubmit=async e=>{e.preventDefault();submit.disabled=true;message.textContent='Please wait…';try{const result=registering?await sb.auth.signUp({email:email.value.trim(),password:password.value}):await sb.auth.signInWithPassword({email:email.value.trim(),password:password.value});if(result.error)throw result.error;if(registering&&!result.data.session){message.textContent='Account created. Check your email to confirm, then sign in.';return}session=result.data.session;box.remove();await startApp()}catch(err){message.textContent=err.message}finally{submit.disabled=false}};
+ $('login-reset').onclick=async()=>{if(!email.value.trim()){message.textContent='Enter your email address first.';return}const {error}=await sb.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:location.origin+location.pathname});message.textContent=error?error.message:'If the account exists, a password reset email has been sent.'};
+}
+async function startApp(){try{await loadCloud()}catch(err){cloudReady=false;$('storageStatus').textContent='Cloud sync error: '+err.message;$('accountStatus').textContent=session?.user?.email||'Signed in';alert('You are signed in, but cloud records could not be loaded. Please check your Supabase tables and internet connection. Details: '+err.message)}}
+(async function boot(){
+ try{
+  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+  sb=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  const {data:authData,error}=await sb.auth.getSession();if(error)throw error;
+  session=authData.session;
+  if(session)await startApp();else showLogin();
+  sb.auth.onAuthStateChange((_event,newSession)=>{session=newSession;if(!newSession){cloudReady=false;showLogin()}});
+ }catch(err){$('storageStatus').textContent='Connection failed: '+err.message;$('accountStatus').textContent='Not connected';alert('KELVIN AI could not connect to Supabase. Check your internet connection and project settings. '+err.message)}
+})();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();
-/* KELVIN AI - Login and registration */
-(async function () {
-  let sb;
-  for (let i = 0; i < 100; i++) {
-    sb = window.kelvinSupabase;
-    if (sb) break;
-    await new Promise(resolve => setTimeout(resolve, 200));
-  }
-
-  if (!sb) {
-    alert("KELVIN AI could not connect to Supabase. Please refresh.");
-    return;
-  }
-
-  const { data: current } = await sb.auth.getSession();
-  if (current.session) return;
-
-  const style = document.createElement("style");
-  style.textContent = `
-    #kelvin-login {
-      position:fixed; inset:0; z-index:999999;
-      background:#071426; color:white; display:flex;
-      align-items:center; justify-content:center;
-      padding:20px; font-family:system-ui,sans-serif;
-    }
-    #kelvin-login .panel {
-      width:100%; max-width:390px; padding:26px;
-      background:#102440; border:1px solid #294564;
-      border-radius:18px;
-    }
-    #kelvin-login input, #kelvin-login button {
-      width:100%; padding:13px; margin:7px 0;
-      border-radius:9px; font-size:15px; box-sizing:border-box;
-    }
-    #kelvin-login input {background:#081a30;color:white;border:1px solid #294564}
-    #kelvin-login button {background:#3988ff;color:white;border:0;font-weight:bold}
-    #kelvin-login .secondary {background:#294564}
-    #kelvin-login p {color:#b9cce2;line-height:1.5}
-  `;
-  document.head.appendChild(style);
-
-  const box = document.createElement("div");
-  box.id = "kelvin-login";
-  box.innerHTML = `
-    <div class="panel">
-      <h1 style="text-align:center;color:#69a8ff">KELVIN AI</h1>
-      <p style="text-align:center">Your personal and business assistant</p>
-      <h2 id="login-title">Welcome back</h2>
-      <form id="login-form">
-        <input id="login-email" type="email"
-          placeholder="Email address" required>
-        <input id="login-password" type="password"
-          placeholder="Password" minlength="6" required>
-        <button id="login-submit">Sign in</button>
-      </form>
-      <button class="secondary" id="login-toggle">Create an account</button>
-      <button class="secondary" id="login-reset">Forgot password?</button>
-      <p id="login-message" role="status"></p>
-    </div>
-  `;
-  document.body.appendChild(box);
-
-  const email = box.querySelector("#login-email");
-  const password = box.querySelector("#login-password");
-  const message = box.querySelector("#login-message");
-  const submit = box.querySelector("#login-submit");
-  let registering = false;
-
-  box.querySelector("#login-toggle").onclick = () => {
-    registering = !registering;
-    box.querySelector("#login-title").textContent =
-      registering ? "Create your account" : "Welcome back";
-    submit.textContent = registering ? "Register" : "Sign in";
-    box.querySelector("#login-toggle").textContent =
-      registering ? "Back to sign in" : "Create an account";
-    message.textContent = "";
-  };
-
-  box.querySelector("#login-form").onsubmit = async e => {
-    e.preventDefault();
-    submit.disabled = true;
-    message.textContent = "Please wait...";
-
-    try {
-      const result = registering
-        ? await sb.auth.signUp({
-            email: email.value.trim(),
-            password: password.value
-          })
-        : await sb.auth.signInWithPassword({
-            email: email.value.trim(),
-            password: password.value
-          });
-
-      if (result.error) throw result.error;
-
-      if (registering && !result.data.session) {
-        message.textContent =
-          "Account created. Check your email to confirm, then sign in.";
-      } else {
-        box.remove();
-      }
-    } catch (err) {
-      message.textContent = err.message;
-    } finally {
-      submit.disabled = false;
-    }
-  };
-
-  box.querySelector("#login-reset").onclick = async () => {
-    if (!email.value.trim()) {
-      message.textContent = "Enter your email address first.";
-      return;
-    }
-    const { error } = await sb.auth.resetPasswordForEmail(
-      email.value.trim(),
-      { redirectTo: location.origin + location.pathname }
-    );
-    message.textContent = error
-      ? error.message
-      : "If the account exists, a password reset email has been sent.";
-  };
-})();
 </script></body></html>
