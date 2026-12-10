@@ -55,6 +55,8 @@ label{font-size:12px;color:var(--muted)}
 .notice{border:1px solid #725c2c;background:#382d18;color:#ffe3a3;border-radius:12px;padding:12px;font-size:13px;margin-top:14px}
 .voice-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .voice-tools button{white-space:normal}
+.voice-status{padding:10px 12px;margin-top:10px;border-radius:10px;background:#0a1d34;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.voice-status.active{border-color:var(--green);color:var(--green)}
 .call-tools{display:grid;gap:9px;margin-top:14px;padding:13px;background:#0a1d34;border:1px solid var(--line);border-radius:12px}
 .call-link{display:inline-block;background:#36c995;color:#06251b;padding:11px 15px;border-radius:10px;font-weight:800;text-decoration:none;margin-top:8px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
@@ -205,6 +207,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
    <button class="btn" type="button" id="handsFreeBtn">Hands-free OFF</button>
    <button class="btn" type="button" id="reminderPermissionBtn">Enable reminders</button>
   </div>
+  <div class="voice-status" id="voiceStatus" aria-live="polite">Voice is off. Tap Speak for one message or Hands-free for continuous conversation.</div>
 
   <div class="call-tools">
    <b>Phone calls</b>
@@ -216,7 +219,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
    <div id="callStatus" class="muted" aria-live="polite"></div>
   </div>
 
-  <div class="notice">KELVIN uses its built-in language and summary engine. A live AI model connection is not enabled. Voice recognition depends on your browser and internet connection.</div>
+  <div class="notice">KELVIN uses its built-in language and summary engine. A live AI model connection is not enabled. Voice recognition depends on your browser and internet connection. Hands-free listening works while this page is open and your microphone is available.</div>
  </div>
 </section>
 
@@ -260,10 +263,10 @@ let cloudReady=false;
 let data={tasks:[],transactions:[]};
 
 let recognition=null;
-let handsFreeActive=false;
 let recognitionRunning=false;
 let speechPlaying=false;
-let commandTimeout=null;
+let listeningMode='off';
+let restartTimer=null;
 let reminderTimer=null;
 let lastReminderCheck='';
 let pendingCallName='';
@@ -504,30 +507,82 @@ async function loadCloud(){
  startReminderChecks();
 }
 
-// SPEECH OUTPUT
-function speakReply(message){
- if(!('speechSynthesis'in window))return;
- window.speechSynthesis.cancel();
+// VOICE STATUS AND SPEECH OUTPUT
+function setVoiceStatus(message,active=false){
+ const el=$('voiceStatus');
+ if(!el)return;
+ el.textContent=message;
+ el.classList.toggle('active',active);
+}
+
+function updateVoiceButtons(){
+ $('micBtn').textContent=listeningMode==='once'?'Listening…':'🎙️ Speak';
+ $('handsFreeBtn').textContent=listeningMode==='handsfree'?'Hands-free ON':'Hands-free OFF';
+ $('handsFreeBtn').classList.toggle('primary',listeningMode==='handsfree');
+}
+
+function cancelRestart(){
+ if(restartTimer){
+  clearTimeout(restartTimer);
+  restartTimer=null;
+ }
+}
+
+function scheduleListening(delay=700){
+ cancelRestart();
+ if(listeningMode!=='handsfree'||speechPlaying)return;
+ restartTimer=setTimeout(()=>{
+  restartTimer=null;
+  startListening();
+ },delay);
+}
+
+function stopListening(){
+ cancelRestart();
+ listeningMode='off';
  if(recognition&&recognitionRunning){
   try{recognition.stop();}catch(error){}
  }
+ updateVoiceButtons();
+ setVoiceStatus('Voice is off. Tap Speak for one message or Hands-free for continuous conversation.');
+}
+
+function speakReply(message){
+ if(!('speechSynthesis'in window)){
+  setVoiceStatus('Your browser does not support spoken replies.');
+  return;
+ }
+
+ window.speechSynthesis.cancel();
+
+ if(recognition&&recognitionRunning){
+  try{recognition.stop();}catch(error){}
+ }
+
  speechPlaying=true;
  const speech=new SpeechSynthesisUtterance(message);
  speech.lang='en-KE';
  speech.rate=0.95;
  speech.pitch=1;
+
  const voices=window.speechSynthesis.getVoices();
- const kenyaVoice=voices.find(v=>v.lang==='en-KE');
- const englishVoice=voices.find(v=>v.lang.startsWith('en'));
+ const kenyaVoice=voices.find(v=>v.lang.toLowerCase()==='en-ke');
+ const englishVoice=voices.find(v=>v.lang.toLowerCase().startsWith('en'));
  speech.voice=kenyaVoice||englishVoice||null;
+
  speech.onend=()=>{
   speechPlaying=false;
-  if(handsFreeActive)setTimeout(startListening,700);
+  if(listeningMode==='handsfree'){
+   setVoiceStatus('KELVIN has replied. Listening for your next instruction…',true);
+   scheduleListening(800);
+  }
  };
+
  speech.onerror=()=>{
   speechPlaying=false;
-  if(handsFreeActive)setTimeout(startListening,700);
+  if(listeningMode==='handsfree')scheduleListening(1000);
  };
+
  window.speechSynthesis.speak(speech);
 }
 
@@ -551,9 +606,10 @@ function addDays(date,days){
 function parseSpokenDate(text){
  const s=text.toLowerCase();
  const now=new Date();
+
+ if(/\bday after tomorrow\b/.test(s))return addDays(now,2);
  if(/\btoday\b/.test(s))return localDate();
  if(/\btomorrow\b/.test(s))return addDays(now,1);
- if(/\bday after tomorrow\b/.test(s))return addDays(now,2);
 
  const days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
  for(let i=0;i<days.length;i++){
@@ -583,25 +639,27 @@ function parseSpokenTime(text){
 
 function cleanTaskTitle(text){
  return text
-  .replace(/\bhello\s+kelvin\b/ig,'')
-  .replace(/\bkelvin\b/ig,'')
-  .replace(/^(please\s+)?(remind me to|remind me|remember to|add a task to|add task to|create a task to|create task to|make a task to|schedule a task to|add|schedule|remind me that)\s*/i,'')
-  .replace(/\b(today|tomorrow|day after tomorrow|on monday|on tuesday|on wednesday|on thursday|on friday|on saturday|on sunday|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/ig,'')
+  .replace(/\bhello\s+kelv?in\b/ig,'')
+  .replace(/\bhey\s+kelv?in\b/ig,'')
+  .replace(/\bkelv?in\b/ig,'')
+  .replace(/^(please\s+)?(remind me to|remind me|remember to|add a reminder to|add a reminder|create a reminder to|create a reminder|set a reminder to|set a reminder|add a task to|add task to|create a task to|create task to|make a task to|schedule a task to|add to my tasks|add|schedule)\s*/i,'')
+  .replace(/\b(day after tomorrow|today|tomorrow|on monday|on tuesday|on wednesday|on thursday|on friday|on saturday|on sunday|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/ig,'')
   .replace(/\b(at|around|by)\s+\d{1,2}(?::\d{2})?\s*(am|pm)\b/ig,'')
   .replace(/\b(at|around|by)\s+(?:[01]?\d|2[0-3]):[0-5]\d\b/ig,'')
-  .replace(/\b(high priority|urgent|normal priority)\b/ig,'')
+  .replace(/\b(high priority|urgent|normal priority|important)\b/ig,'')
   .replace(/\s+/g,' ').trim()
-  .replace(/[.,!?;]+$/,'');
+  .replace(/^[,.:;\-\s]+|[,.:;!?]+$/g,'');
 }
 
 function looksLikeTaskCommand(s){
- return /\b(remind me|remember to|add (a )?task|create (a )?task|make (a )?task|schedule (a )?task|add to my tasks|put .* on my task list)\b/i.test(s);
+ return /\b(remind me|remember to|add (a )?(task|reminder)|create (a )?(task|reminder)|set (a )?reminder|make (a )?task|schedule (a )?task|add to my tasks|put .* on my task list)\b/i.test(s);
 }
 
 async function handleTaskCommand(original){
  const due=parseSpokenDate(original);
  const time=parseSpokenTime(original);
  let priority='Normal';
+
  if(/\b(urgent|immediately|as soon as possible)\b/i.test(original))priority='Urgent';
  else if(/\b(high priority|important)\b/i.test(original))priority='High';
 
@@ -613,6 +671,7 @@ async function handleTaskCommand(original){
  try{
   await createTask(title,due,priority,time);
   go('tasks');
+
   let reply=`Done. I have saved the task: ${title}.`;
   if(due)reply+=` The due date is ${due}.`;
   if(time)reply+=` The reminder time is ${time}.`;
@@ -748,7 +807,7 @@ function answer(q){
  const total=(entries,type)=>entries.filter(t=>!type||t.type===type)
   .reduce((sum,t)=>sum+Number(t.amount||0),0);
 
- if(/^(hi|hello|hey|habari|mambo|niaje|sasa|good morning|good afternoon|good evening)$/.test(s))
+ if(/^(hi|hello|hey|habari|mambo|niaje|sasa|good morning|good afternoon|good evening|hello kelvin|hello kevin|hey kelvin|hey kevin)$/.test(s))
   return 'Hello! It is lovely to talk with you. How can I help you today?';
  if(has('how are you','how are things','uko aje','habari yako'))
   return 'I am doing well and ready to help. How is your day going?';
@@ -822,19 +881,64 @@ $('chatForm').addEventListener('submit',async function(e){
  await processMessage(message);
 });
 
-// MICROPHONE AND HANDS-FREE VOICE
+// MICROPHONE: SPEAK MODE AND CONTINUOUS HANDS-FREE MODE
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const micBtn=$('micBtn');
 const handsFreeBtn=$('handsFreeBtn');
 
 function startListening(){
- if(!recognition||recognitionRunning||speechPlaying||!handsFreeActive&&micBtn.dataset.manual!=='yes')return;
+ if(!recognition||recognitionRunning||speechPlaying||listeningMode==='off')return;
+
  try{
   recognition.start();
  }catch(error){
-  recognitionRunning=false;
-  micBtn.textContent='🎙️ Speak';
+  // Some browsers briefly report that recognition is already starting.
+  // A later onend event or another user tap can safely try again.
+  console.warn('Voice start was not accepted:',error);
  }
+}
+
+function startSpeakMode(){
+ if(!recognition){
+  setVoiceStatus('Speech recognition is not supported in this browser. Try Chrome on Android.',false);
+  return;
+ }
+
+ cancelRestart();
+ if(window.speechSynthesis)window.speechSynthesis.cancel();
+ speechPlaying=false;
+
+ if(recognitionRunning){
+  try{recognition.stop();}catch(error){}
+ }
+
+ listeningMode='once';
+ updateVoiceButtons();
+ setVoiceStatus('Speak now. KELVIN will listen to one message and reply.',true);
+
+ // If recognition is already stopping, wait for onend before starting again.
+ if(!recognitionRunning)startListening();
+}
+
+function startHandsFreeMode(){
+ if(!recognition){
+  setVoiceStatus('Speech recognition is not supported in this browser. Try Chrome on Android.',false);
+  return;
+ }
+
+ cancelRestart();
+ if(window.speechSynthesis)window.speechSynthesis.cancel();
+ speechPlaying=false;
+
+ listeningMode='handsfree';
+ updateVoiceButtons();
+ setVoiceStatus('Hands-free is on. Speak naturally. KELVIN will reply and listen again.',true);
+
+ if(recognitionRunning){
+  // It is already listening; leave it running in hands-free mode.
+  return;
+ }
+ startListening();
 }
 
 if(SpeechRecognition){
@@ -846,82 +950,103 @@ if(SpeechRecognition){
 
  recognition.onstart=()=>{
   recognitionRunning=true;
-  micBtn.textContent='Listening...';
- };
-
- micBtn.addEventListener('click',()=>{
-  handsFreeActive=false;
-  handsFreeBtn.textContent='Hands-free OFF';
-  micBtn.dataset.manual='yes';
-  startListening();
- });
-
- handsFreeBtn.addEventListener('click',()=>{
-  handsFreeActive=!handsFreeActive;
-  micBtn.dataset.manual='';
-  handsFreeBtn.textContent=handsFreeActive?'Hands-free ON':'Hands-free OFF';
-  if(handsFreeActive){
-   addBubble('Hands-free mode is on. Say “Hello Kelvin” followed by your instruction, or say “Hello Kelvin” and then wait for my reply.');
-   startListening();
-  }else if(recognitionRunning){
-   try{recognition.stop();}catch(error){}
+  updateVoiceButtons();
+  if(listeningMode==='handsfree'){
+   setVoiceStatus('Listening… Speak your instruction whenever you are ready.',true);
+  }else if(listeningMode==='once'){
+   setVoiceStatus('Listening… Speak now.',true);
   }
- });
+ };
 
  recognition.onresult=async event=>{
   const spoken=event.results[event.results.length-1][0].transcript.trim();
   if(!spoken)return;
 
-  if(!handsFreeActive){
-   micBtn.dataset.manual='';
+  const modeAtStart=listeningMode;
+  if(modeAtStart==='once'){
+   listeningMode='off';
+   updateVoiceButtons();
+   setVoiceStatus('I heard you. KELVIN is preparing a reply…');
    await processMessage(spoken);
    return;
   }
 
-  const wakePattern=/\b(?:hello\s+kelvin|hey\s+kelvin|kelvin)\b/i;
-  if(wakePattern.test(spoken)){
+  if(modeAtStart==='handsfree'){
+   // The wake phrase is optional. It can be used, but is not required.
+   const wakePattern=/\b(?:hello\s+kelv?in|hey\s+kelv?in|kelv?in)\b/i;
    const command=spoken.replace(wakePattern,'').trim();
-   if(command){
-    await processMessage(command);
-   }else{
-    clearTimeout(commandTimeout);
-    commandTimeout=setTimeout(()=>{
-     addBubble('I did not hear an instruction. Say Hello Kelvin again when you are ready.');
-    },12000);
-    addBubble('Yes, I am listening. What would you like me to do?');
-   }
-   return;
-  }
 
-  if(handsFreeActive){
-   addBubble('Please start your instruction with “Hello Kelvin” so I know you are speaking to me.');
+   if(wakePattern.test(spoken)&&!command){
+    addBubble('Yes, I am listening. What would you like me to do?');
+    return;
+   }
+
+   await processMessage(command||spoken);
   }
  };
 
  recognition.onerror=event=>{
   recognitionRunning=false;
-  micBtn.textContent='🎙️ Speak';
+  updateVoiceButtons();
+
   if(event.error==='not-allowed'||event.error==='service-not-allowed'){
-   handsFreeActive=false;
-   handsFreeBtn.textContent='Hands-free OFF';
-   addBubble('Microphone permission was denied. Please allow microphone access in your browser or Android site settings.');
+   listeningMode='off';
+   updateVoiceButtons();
+   setVoiceStatus('Microphone permission was denied. Allow microphone access in your browser or Android site settings.');
   }else if(event.error==='audio-capture'){
-   addBubble('I cannot access a microphone. Check your phone microphone and browser permissions.');
+   listeningMode='off';
+   updateVoiceButtons();
+   setVoiceStatus('I cannot access a microphone. Check your phone microphone and browser permissions.');
+  }else if(event.error==='network'){
+   setVoiceStatus('Speech recognition needs an internet connection. Check your connection and try again.');
+   if(listeningMode==='handsfree')scheduleListening(2000);
+  }else if(event.error==='no-speech'){
+   if(listeningMode==='handsfree'){
+    setVoiceStatus('I did not hear anything. Still listening…',true);
+    scheduleListening(700);
+   }else{
+    listeningMode='off';
+    updateVoiceButtons();
+    setVoiceStatus('No speech was heard. Tap Speak to try again.');
+   }
+  }else if(listeningMode==='handsfree'){
+   setVoiceStatus('Voice recognition paused. Trying to listen again…',true);
+   scheduleListening(1200);
+  }else{
+   listeningMode='off';
+   updateVoiceButtons();
+   setVoiceStatus('Voice recognition stopped. Tap Speak to try again.');
   }
  };
 
  recognition.onend=()=>{
   recognitionRunning=false;
-  micBtn.textContent='🎙️ Speak';
-  if(handsFreeActive&&!speechPlaying){
-   setTimeout(()=>startListening(),1000);
+  updateVoiceButtons();
+
+  if(listeningMode==='handsfree'&&!speechPlaying){
+   scheduleListening(800);
+  }else if(listeningMode==='once'){
+   listeningMode='off';
+   updateVoiceButtons();
+   setVoiceStatus('Voice is off. Tap Speak for another message or Hands-free for continuous conversation.');
   }
  };
+
+ micBtn.addEventListener('click',startSpeakMode);
+
+ handsFreeBtn.addEventListener('click',()=>{
+  if(listeningMode==='handsfree'){
+   stopListening();
+  }else{
+   startHandsFreeMode();
+  }
+ });
 }else{
  micBtn.textContent='Microphone unavailable';
  micBtn.disabled=true;
  handsFreeBtn.textContent='Not supported';
  handsFreeBtn.disabled=true;
+ setVoiceStatus('This browser does not support speech recognition. Try Chrome on Android.');
 }
 
 $('voiceBtn').addEventListener('click',()=>{
