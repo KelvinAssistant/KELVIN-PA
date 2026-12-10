@@ -53,6 +53,10 @@ label{font-size:12px;color:var(--muted)}
 .chatform{display:flex;gap:8px;flex-wrap:wrap}
 .chatform input{flex:1;min-width:130px}
 .notice{border:1px solid #725c2c;background:#382d18;color:#ffe3a3;border-radius:12px;padding:12px;font-size:13px;margin-top:14px}
+.voice-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.voice-tools button{white-space:normal}
+.call-tools{display:grid;gap:9px;margin-top:14px;padding:13px;background:#0a1d34;border:1px solid var(--line);border-radius:12px}
+.call-link{display:inline-block;background:#36c995;color:#06251b;padding:11px 15px;border-radius:10px;font-weight:800;text-decoration:none;margin-top:8px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 @media(min-width:720px){
  .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -75,13 +79,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 </head>
 
 <body>
-
 <header>
  <div>
   <div class="brand">KELVIN <span>AI</span></div>
   <div class="sub">PERSONAL & BUSINESS COMMAND CENTRE</div>
  </div>
- <button class="btn small" id="voiceBtn">🔊 Voice</button>
+ <button class="btn small" id="voiceBtn">🔊 Voice test</button>
 </header>
 
 <main>
@@ -106,7 +109,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   <div class="card"><div class="muted">Tasks remaining</div><div class="metric" id="remaining">0</div></div>
   <div class="card"><div class="muted">Transactions</div><div class="metric" id="txcount">0</div></div>
  </div>
-
  <div class="layout" style="margin-top:14px">
   <div class="card">
    <div class="sectionhead"><h2>Recent activity</h2></div>
@@ -123,7 +125,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 </section>
 
 <section id="tasks">
- <div class="sectionhead"><h2>Daily tasks</h2></div>
+ <div class="sectionhead"><h2>Daily tasks and reminders</h2></div>
  <div class="card">
   <form id="taskForm">
    <div class="field">
@@ -138,9 +140,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
     <div class="field">
      <label>Priority</label>
      <select id="taskPriority">
-      <option>Normal</option>
-      <option>High</option>
-      <option>Urgent</option>
+      <option>Normal</option><option>High</option><option>Urgent</option>
      </select>
     </div>
    </div>
@@ -155,29 +155,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
  <div class="card">
   <form id="personalForm">
    <div class="row">
-    <div class="field">
-     <label>Type</label>
-     <select id="ptype"><option value="income">Income</option><option value="expense">Expense</option></select>
-    </div>
-    <div class="field">
-     <label>Amount (KES)</label>
-     <input id="pamount" type="number" min="1" step="0.01" required placeholder="0">
-    </div>
+    <div class="field"><label>Type</label><select id="ptype"><option value="income">Income</option><option value="expense">Expense</option></select></div>
+    <div class="field"><label>Amount (KES)</label><input id="pamount" type="number" min="1" step="0.01" required placeholder="0"></div>
    </div>
    <div class="row">
-    <div class="field">
-     <label>Category</label>
-     <input id="pcat" required placeholder="e.g. Food, salary">
-    </div>
-    <div class="field">
-     <label>Date</label>
-     <input id="pdate" type="date" required>
-    </div>
+    <div class="field"><label>Category</label><input id="pcat" required placeholder="e.g. Food, salary"></div>
+    <div class="field"><label>Date</label><input id="pdate" type="date" required></div>
    </div>
-   <div class="field">
-    <label>Note (optional)</label>
-    <input id="pnote" placeholder="Details">
-   </div>
+   <div class="field"><label>Note (optional)</label><input id="pnote" placeholder="Details"></div>
    <button class="btn primary">Save personal transaction</button>
   </form>
  </div>
@@ -189,29 +174,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
  <div class="card">
   <form id="businessForm">
    <div class="row">
-    <div class="field">
-     <label>Type</label>
-     <select id="btype"><option value="income">Income</option><option value="expense">Expense</option></select>
-    </div>
-    <div class="field">
-     <label>Amount (KES)</label>
-     <input id="bamount" type="number" min="1" step="0.01" required placeholder="0">
-    </div>
+    <div class="field"><label>Type</label><select id="btype"><option value="income">Income</option><option value="expense">Expense</option></select></div>
+    <div class="field"><label>Amount (KES)</label><input id="bamount" type="number" min="1" step="0.01" required placeholder="0"></div>
    </div>
    <div class="row">
-    <div class="field">
-     <label>Category</label>
-     <input id="bcat" required placeholder="e.g. Sales, stock">
-    </div>
-    <div class="field">
-     <label>Date</label>
-     <input id="bdate" type="date" required>
-    </div>
+    <div class="field"><label>Category</label><input id="bcat" required placeholder="e.g. Sales, stock"></div>
+    <div class="field"><label>Date</label><input id="bdate" type="date" required></div>
    </div>
-   <div class="field">
-    <label>Note (optional)</label>
-    <input id="bnote" placeholder="Details">
-   </div>
+   <div class="field"><label>Note (optional)</label><input id="bnote" placeholder="Details"></div>
    <button class="btn primary">Save business transaction</button>
   </form>
  </div>
@@ -222,17 +192,31 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
  <div class="sectionhead"><h2>Talk to KELVIN AI</h2></div>
  <div class="card">
   <div class="chat" id="chat">
-   <div class="bubble">Hello. I'm KELVIN AI. I can summarize the information you've entered in this app.</div>
+   <div class="bubble">Hello. I'm KELVIN AI. I can help organise tasks, reminders and your financial records.</div>
   </div>
 
   <form class="chatform" id="chatForm">
-   <input id="chatInput" placeholder="Ask about tasks or finances…" required>
+   <input id="chatInput" placeholder="Ask or tell Kelvin what to do…" required>
    <button class="btn" type="button" id="micBtn">🎙️ Speak</button>
-   <button class="btn" type="button" id="handsFreeBtn">Hands-free OFF</button>
    <button class="btn primary" type="submit">Send</button>
   </form>
 
-  <div class="notice">This release uses its built-in language and summary engine. A live AI model connection is not enabled.</div>
+  <div class="voice-tools">
+   <button class="btn" type="button" id="handsFreeBtn">Hands-free OFF</button>
+   <button class="btn" type="button" id="reminderPermissionBtn">Enable reminders</button>
+  </div>
+
+  <div class="call-tools">
+   <b>Phone calls</b>
+   <div class="muted">Say “Kelvin, call Peter”, then choose the contact below. Android will ask you to confirm the call.</div>
+   <button class="btn primary" type="button" id="chooseContactBtn">Choose contact to call</button>
+   <label for="manualPhone">Or enter a phone number</label>
+   <input id="manualPhone" type="tel" placeholder="e.g. +2547XXXXXXXX">
+   <button class="btn" type="button" id="manualCallBtn">Open phone dialler</button>
+   <div id="callStatus" class="muted" aria-live="polite"></div>
+  </div>
+
+  <div class="notice">KELVIN uses its built-in language and summary engine. A live AI model connection is not enabled. Voice recognition depends on your browser and internet connection.</div>
  </div>
 </section>
 
@@ -242,7 +226,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   <p><b>Currency:</b> Kenyan Shilling (KES)</p>
   <p><b>Storage:</b> <span id="storageStatus">Connecting to secure cloud storage…</span></p>
   <p><b>Account:</b> <span id="accountStatus">Checking sign-in…</span></p>
-  <p><b>Install:</b> Use your browser menu and choose <b>Add to Home screen</b> after publishing the app online.</p>
+  <p><b>Voice:</b> Use the AI assistant section and allow microphone access when asked.</p>
+  <p><b>Reminders:</b> Notifications require permission. Keep KELVIN open for this version's reminder alerts.</p>
+  <p><b>Install:</b> Use your browser menu and choose <b>Add to Home screen</b> after publishing.</p>
   <button class="btn" id="exportBtn">Export backup (JSON)</button>
   <button class="btn" id="csvBtn">Export transactions (CSV)</button>
   <div class="notice">Your records are private to your signed-in account through Supabase row-level security. Keep regular backups of important records.</div>
@@ -262,7 +248,11 @@ const SUPABASE_URL='https://rsbvuetgeflafdjxffwa.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_IpzWs0FZhnXQIoJ6i4YKCg_UCtmezn4';
 
 const $=id=>document.getElementById(id);
-const today=new Date().toISOString().slice(0,10);
+const localDate=()=>{
+ const d=new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+const today=localDate();
 
 let sb=null;
 let session=null;
@@ -272,9 +262,11 @@ let data={tasks:[],transactions:[]};
 let recognition=null;
 let handsFreeActive=false;
 let recognitionRunning=false;
-let awaitingCommand=false;
 let speechPlaying=false;
 let commandTimeout=null;
+let reminderTimer=null;
+let lastReminderCheck='';
+let pendingCallName='';
 
 let localBackup;
 try{
@@ -291,8 +283,7 @@ function money(n){
 }
 
 function balance(kind){
- return data.transactions
-  .filter(t=>t.kind===kind)
+ return data.transactions.filter(t=>t.kind===kind)
   .reduce((s,t)=>s+(t.type==='income'?1:-1)*Number(t.amount),0);
 }
 
@@ -321,15 +312,10 @@ function render(){
  $('bbal').textContent=money(balance('business'));
  $('remaining').textContent=data.tasks.filter(t=>!t.done).length;
  $('txcount').textContent=data.transactions.length;
-
  $('recent').innerHTML=data.transactions.slice(0,5).map(txMarkup).join('')||'<div class="muted">No transactions yet.</div>';
-
  $('priority').innerHTML=data.tasks.filter(t=>!t.done).slice(0,4).map(taskMarkup).join('')||'<div class="muted">No pending tasks. Add one in My day.</div>';
-
  $('tasksList').innerHTML=data.tasks.map(taskMarkup).join('')||'<div class="muted">No tasks yet.</div>';
-
  $('personalList').innerHTML=data.transactions.filter(t=>t.kind==='personal').map(txMarkup).join('')||'<div class="muted">No personal transactions yet.</div>';
-
  $('businessList').innerHTML=data.transactions.filter(t=>t.kind==='business').map(txMarkup).join('')||'<div class="muted">No business transactions yet.</div>';
 }
 
@@ -338,95 +324,76 @@ function go(id){
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
 }
 
-document.querySelectorAll('nav button').forEach(b=>{
- b.addEventListener('click',()=>go(b.dataset.tab));
-});
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
 
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-task]');
-
  if(t){
   if(!cloudReady||!sb||!session){
    alert('Cloud storage is not ready. Please wait for it to connect.');
    return;
   }
-
   const task=data.tasks.find(a=>String(a.id)===t.dataset.task);
   if(!task)return;
-
   const newDone=!task.done;
-
-  const {error}=await sb.from('tasks')
-   .update({is_completed:newDone})
-   .eq('id',task.id)
-   .eq('user_id',session.user.id);
-
-  if(error){
-   alert('Could not update task: '+error.message);
-   return;
-  }
-
+  const {error}=await sb.from('tasks').update({is_completed:newDone})
+   .eq('id',task.id).eq('user_id',session.user.id);
+  if(error){alert('Could not update task: '+error.message);return;}
   task.done=newDone;
   render();
   saveLocal();
  }
-
  const g=e.target.closest('[data-goto]');
  if(g)go(g.dataset.goto);
 });
 
+async function createTask(title,dueDate='',priority='Normal',reminderTime=''){
+ if(!cloudReady||!session||!sb){
+  throw new Error('Cloud storage is not ready. Please wait until KELVIN connects.');
+ }
+ const noteParts=['Priority: '+priority];
+ if(reminderTime)noteParts.push('Reminder time: '+reminderTime);
+ const {data:row,error}=await sb.from('tasks').insert({
+  user_id:session.user.id,
+  title:title,
+  notes:noteParts.join(' | '),
+  due_date:dueDate||null,
+  is_completed:false
+ }).select().single();
+
+ if(error)throw error;
+
+ data.tasks.unshift({
+  id:row.id,title:row.title,date:row.due_date||'',
+  priority,done:!!row.is_completed,reminderTime
+ });
+ render();
+ saveLocal();
+ return row;
+}
+
 $('taskForm').addEventListener('submit',async e=>{
  e.preventDefault();
-
- if(!cloudReady||!session){
-  alert('Cloud storage is not ready yet. Please wait a moment.');
-  return;
- }
-
  const title=$('taskTitle').value.trim();
  const due=$('taskDate').value;
  const priority=$('taskPriority').value;
-
- const {data:row,error}=await sb.from('tasks')
-  .insert({
-   user_id:session.user.id,
-   title,
-   notes:'Priority: '+priority,
-   due_date:due||null,
-   is_completed:false
-  })
-  .select()
-  .single();
-
- if(error){
+ try{
+  await createTask(title,due,priority,'');
+  e.target.reset();
+  render();
+ }catch(error){
   alert('Task was not saved: '+error.message);
-  return;
  }
-
- data.tasks.unshift({
-  id:row.id,
-  title:row.title,
-  date:row.due_date||'',
-  priority,
-  done:row.is_completed
- });
-
- e.target.reset();
- render();
- saveLocal();
 });
 
 async function transactionForm(form,kind){
  $(form).addEventListener('submit',async e=>{
   e.preventDefault();
-
   if(!cloudReady||!session){
    alert('Cloud storage is not ready yet. Please wait a moment.');
    return;
   }
-
   const p=kind==='personal'?'p':'b';
-
   const entry={
    user_id:session.user.id,
    book_type:kind,
@@ -437,27 +404,14 @@ async function transactionForm(form,kind){
    currency:'KES',
    entry_date:$(p+'date').value
   };
-
-  const {data:row,error}=await sb.from('finance_entries')
-   .insert(entry)
-   .select()
-   .single();
-
-  if(error){
-   alert('Transaction was not saved: '+error.message);
-   return;
-  }
-
+  const {data:row,error}=await sb.from('finance_entries').insert(entry).select().single();
+  if(error){alert('Transaction was not saved: '+error.message);return;}
   data.transactions.unshift({
-   id:row.id,
-   kind:row.book_type,
-   type:row.entry_type,
-   amount:Number(row.amount),
-   category:row.category,
+   id:row.id,kind:row.book_type,type:row.entry_type,
+   amount:Number(row.amount),category:row.category,
    date:row.entry_date,
    note:row.description===row.category?'':row.description
   });
-
   e.target.reset();
   $(p+'date').value=today;
   render();
@@ -469,34 +423,26 @@ transactionForm('personalForm','personal');
 transactionForm('businessForm','business');
 
 function saveLocal(){
- try{
-  localStorage.setItem('kelvin-ai-data',JSON.stringify(data));
- }catch(error){
-  console.warn('Local backup could not be saved:',error);
- }
+ try{localStorage.setItem('kelvin-ai-data',JSON.stringify(data));}
+ catch(error){console.warn('Local backup could not be saved:',error);}
 }
 
 function mapTask(row){
  let priority='Normal';
  const m=(row.notes||'').match(/Priority:\s*(Normal|High|Urgent)/i);
  if(m)priority=m[1];
-
+ const rm=(row.notes||'').match(/Reminder time:\s*(\d{2}:\d{2})/i);
  return{
-  id:row.id,
-  title:row.title,
-  date:row.due_date||'',
-  priority,
-  done:!!row.is_completed
+  id:row.id,title:row.title,date:row.due_date||'',
+  priority,done:!!row.is_completed,
+  reminderTime:rm?rm[1]:''
  };
 }
 
 function mapTx(row){
  return{
-  id:row.id,
-  kind:row.book_type,
-  type:row.entry_type,
-  amount:Number(row.amount),
-  category:row.category||row.description||'Other',
+  id:row.id,kind:row.book_type,type:row.entry_type,
+  amount:Number(row.amount),category:row.category||row.description||'Other',
   date:row.entry_date,
   note:row.description&&row.description!==row.category?row.description:''
  };
@@ -504,36 +450,29 @@ function mapTx(row){
 
 async function loadCloud(){
  $('storageStatus').textContent='Loading your private cloud records…';
-
  const [tasksRes,txRes]=await Promise.all([
   sb.from('tasks').select('*').order('created_at',{ascending:false}),
   sb.from('finance_entries').select('*').order('entry_date',{ascending:false})
  ]);
-
  if(tasksRes.error)throw tasksRes.error;
  if(txRes.error)throw txRes.error;
 
  const cloudTasks=tasksRes.data||[];
  const cloudTx=txRes.data||[];
 
+ // Preserve the existing local-backup recovery behaviour.
  if(cloudTasks.length===0&&cloudTx.length===0&&
    (localBackup.tasks?.length||localBackup.transactions?.length)){
-
   $('storageStatus').textContent='Checking your local backup…';
-
   if(localBackup.tasks?.length){
    const rows=localBackup.tasks.map(t=>({
-    user_id:session.user.id,
-    title:String(t.title||'Untitled task'),
+    user_id:session.user.id,title:String(t.title||'Untitled task'),
     notes:'Priority: '+(t.priority||'Normal'),
-    due_date:t.date||null,
-    is_completed:!!t.done
+    due_date:t.date||null,is_completed:!!t.done
    }));
-
    const {error}=await sb.from('tasks').insert(rows);
    if(error)throw error;
   }
-
   if(localBackup.transactions?.length){
    const rows=localBackup.transactions.map(t=>({
     user_id:session.user.id,
@@ -541,242 +480,365 @@ async function loadCloud(){
     entry_type:t.type==='expense'?'expense':'income',
     description:String(t.note||t.category||'Entry'),
     category:String(t.category||'Other'),
-    amount:Number(t.amount)||0,
-    currency:'KES',
-    entry_date:t.date||today
+    amount:Number(t.amount)||0,currency:'KES',entry_date:t.date||today
    }));
-
    const {error}=await sb.from('finance_entries').insert(rows);
    if(error)throw error;
   }
-
   const [t2,f2]=await Promise.all([
    sb.from('tasks').select('*').order('created_at',{ascending:false}),
    sb.from('finance_entries').select('*').order('entry_date',{ascending:false})
   ]);
-
   if(t2.error)throw t2.error;
   if(f2.error)throw f2.error;
-
-  data={
-   tasks:(t2.data||[]).map(mapTask),
-   transactions:(f2.data||[]).map(mapTx)
-  };
-
+  data={tasks:(t2.data||[]).map(mapTask),transactions:(f2.data||[]).map(mapTx)};
  }else{
-  data={
-   tasks:cloudTasks.map(mapTask),
-   transactions:cloudTx.map(mapTx)
-  };
+  data={tasks:cloudTasks.map(mapTask),transactions:cloudTx.map(mapTx)};
  }
 
  cloudReady=true;
  saveLocal();
  render();
-
  $('storageStatus').textContent='Connected — tasks and both finance books sync to the cloud.';
  $('accountStatus').textContent=session.user.email||'Signed in';
+ startReminderChecks();
 }
 
 // SPEECH OUTPUT
 function speakReply(message){
- if(!('speechSynthesis' in window))return;
-
+ if(!('speechSynthesis'in window))return;
  window.speechSynthesis.cancel();
-
  if(recognition&&recognitionRunning){
   try{recognition.stop();}catch(error){}
  }
-
  speechPlaying=true;
-
  const speech=new SpeechSynthesisUtterance(message);
  speech.lang='en-KE';
  speech.rate=0.95;
  speech.pitch=1;
-
  const voices=window.speechSynthesis.getVoices();
-
- const femaleVoice=voices.find(v=>
-  /female|woman/i.test(v.name)&&v.lang.startsWith('en')
- );
-
  const kenyaVoice=voices.find(v=>v.lang==='en-KE');
  const englishVoice=voices.find(v=>v.lang.startsWith('en'));
-
- speech.voice=femaleVoice||kenyaVoice||englishVoice||null;
-
+ speech.voice=kenyaVoice||englishVoice||null;
  speech.onend=()=>{
   speechPlaying=false;
-  if(handsFreeActive)startListening();
+  if(handsFreeActive)setTimeout(startListening,700);
  };
-
  speech.onerror=()=>{
   speechPlaying=false;
-  if(handsFreeActive)startListening();
+  if(handsFreeActive)setTimeout(startListening,700);
  };
-
  window.speechSynthesis.speak(speech);
 }
 
 function addBubble(message,type=''){
  const chat=$('chat');
  const bubble=document.createElement('div');
-
  bubble.className='bubble '+type;
  bubble.textContent=message;
-
  chat.appendChild(bubble);
  chat.scrollTop=chat.scrollHeight;
-
  if(type!=='me')speakReply(message);
+}
+
+// DATE AND TIME UNDERSTANDING FOR SPOKEN TASKS
+function addDays(date,days){
+ const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+ d.setDate(d.getDate()+days);
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function parseSpokenDate(text){
+ const s=text.toLowerCase();
+ const now=new Date();
+ if(/\btoday\b/.test(s))return localDate();
+ if(/\btomorrow\b/.test(s))return addDays(now,1);
+ if(/\bday after tomorrow\b/.test(s))return addDays(now,2);
+
+ const days=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+ for(let i=0;i<days.length;i++){
+  if(new RegExp('\\b'+days[i]+'\\b').test(s)){
+   let diff=(i-now.getDay()+7)%7;
+   if(diff===0)diff=7;
+   return addDays(now,diff);
+  }
+ }
+ return '';
+}
+
+function parseSpokenTime(text){
+ const s=text.toLowerCase();
+ let m=s.match(/\b(?:at|around|by)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/);
+ if(m){
+  let h=Number(m[1]),min=Number(m[2]||0);
+  if(h<1||h>12||min>59)return '';
+  if(m[3]==='pm'&&h!==12)h+=12;
+  if(m[3]==='am'&&h===12)h=0;
+  return `${String(h).padStart(2,'0')}:${String(min).padStart(2,'0')}`;
+ }
+ m=s.match(/\b(?:at|around|by)\s+([01]?\d|2[0-3]):([0-5]\d)\b/);
+ if(m)return `${String(Number(m[1])).padStart(2,'0')}:${m[2]}`;
+ return '';
+}
+
+function cleanTaskTitle(text){
+ return text
+  .replace(/\bhello\s+kelvin\b/ig,'')
+  .replace(/\bkelvin\b/ig,'')
+  .replace(/^(please\s+)?(remind me to|remind me|remember to|add a task to|add task to|create a task to|create task to|make a task to|schedule a task to|add|schedule|remind me that)\s*/i,'')
+  .replace(/\b(today|tomorrow|day after tomorrow|on monday|on tuesday|on wednesday|on thursday|on friday|on saturday|on sunday|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/ig,'')
+  .replace(/\b(at|around|by)\s+\d{1,2}(?::\d{2})?\s*(am|pm)\b/ig,'')
+  .replace(/\b(at|around|by)\s+(?:[01]?\d|2[0-3]):[0-5]\d\b/ig,'')
+  .replace(/\b(high priority|urgent|normal priority)\b/ig,'')
+  .replace(/\s+/g,' ').trim()
+  .replace(/[.,!?;]+$/,'');
+}
+
+function looksLikeTaskCommand(s){
+ return /\b(remind me|remember to|add (a )?task|create (a )?task|make (a )?task|schedule (a )?task|add to my tasks|put .* on my task list)\b/i.test(s);
+}
+
+async function handleTaskCommand(original){
+ const due=parseSpokenDate(original);
+ const time=parseSpokenTime(original);
+ let priority='Normal';
+ if(/\b(urgent|immediately|as soon as possible)\b/i.test(original))priority='Urgent';
+ else if(/\b(high priority|important)\b/i.test(original))priority='High';
+
+ const title=cleanTaskTitle(original);
+ if(!title||title.length<2){
+  return 'I heard a reminder request, but I could not identify the task. Please say what you want me to remind you about.';
+ }
+
+ try{
+  await createTask(title,due,priority,time);
+  go('tasks');
+  let reply=`Done. I have saved the task: ${title}.`;
+  if(due)reply+=` The due date is ${due}.`;
+  if(time)reply+=` The reminder time is ${time}.`;
+  if(!due&&!time)reply+=' You did not specify a date or time.';
+  reply+=' You can see it in My day.';
+  return reply;
+ }catch(error){
+  return 'I could not save that task. '+error.message;
+ }
+}
+
+// REMINDERS: browser notifications while this app is open
+$('reminderPermissionBtn').addEventListener('click',async()=>{
+ if(!('Notification'in window)){
+  addBubble('This browser does not support notifications. Your tasks will still be saved.');
+  return;
+ }
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission==='granted'){
+   $('reminderPermissionBtn').textContent='Reminders enabled';
+   addBubble('Reminders are enabled. Keep KELVIN open so it can check and display reminders.');
+   startReminderChecks();
+  }else{
+   addBubble('Notifications were not enabled. You can change this in your browser site settings.');
+  }
+ }catch(error){
+  addBubble('I could not enable notifications in this browser.');
+ }
+});
+
+function startReminderChecks(){
+ if(reminderTimer)clearInterval(reminderTimer);
+ checkReminders();
+ reminderTimer=setInterval(checkReminders,30000);
+}
+
+function checkReminders(){
+ if(!('Notification'in window)||Notification.permission!=='granted')return;
+ if(document.visibilityState==='hidden')return;
+
+ const now=new Date();
+ const date=localDate();
+ const currentTime=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+ const minuteKey=date+' '+currentTime;
+ if(lastReminderCheck===minuteKey)return;
+ lastReminderCheck=minuteKey;
+
+ let sent=[];
+ data.tasks.forEach(t=>{
+  if(t.done||!t.date||!t.reminderTime)return;
+  if(t.date===date&&t.reminderTime===currentTime){
+   const key='kelvin-reminded-'+t.id+'-'+minuteKey;
+   if(localStorage.getItem(key))return;
+   try{
+    new Notification('KELVIN AI reminder',{body:t.title});
+    localStorage.setItem(key,'yes');
+    sent.push(t.title);
+   }catch(error){}
+  }
+ });
+ if(sent.length)addBubble('Reminder: '+sent.join('. '));
+}
+
+// PHONE CONTACTS AND CALLING
+$('chooseContactBtn').addEventListener('click',async()=>{
+ const status=$('callStatus');
+ if(!('contacts'in navigator)&&!('ContactsManager'in window)){
+  status.textContent='Your browser does not provide the contact picker. Enter the phone number manually below.';
+  return;
+ }
+ try{
+  const supported=await navigator.contacts.getProperties();
+  const props=[];
+  if(supported.includes('name'))props.push('name');
+  if(supported.includes('tel'))props.push('tel');
+  if(!props.includes('tel')){
+   status.textContent='Your browser cannot share phone numbers through the contact picker. Please enter the number manually.';
+   return;
+  }
+  const contacts=await navigator.contacts.select(props,{multiple:false});
+  if(!contacts||!contacts.length){
+   status.textContent='No contact selected.';
+   return;
+  }
+  const contact=contacts[0];
+  const number=(contact.tel||[])[0];
+  const name=(contact.name||[])[0]||'Selected contact';
+  if(!number){
+   status.textContent='That contact does not have a phone number.';
+   return;
+  }
+  $('manualPhone').value=number;
+  status.textContent=`Selected ${name}. Tap Open phone dialler to continue.`;
+ }catch(error){
+  status.textContent='Contact selection was cancelled or is unavailable. You can enter the number manually.';
+ }
+});
+
+$('manualCallBtn').addEventListener('click',()=>{
+ const raw=$('manualPhone').value.trim();
+ const number=raw.replace(/[^\d+*#]/g,'');
+ if(!number||number.replace(/\D/g,'').length<5){
+  $('callStatus').textContent='Please enter a valid phone number first.';
+  return;
+ }
+ const link=document.createElement('a');
+ link.className='call-link';
+ link.href='tel:'+number;
+ link.textContent='Tap here to call '+number;
+ link.setAttribute('aria-label','Open phone dialler for '+number);
+ $('callStatus').replaceChildren();
+ $('callStatus').appendChild(link);
+});
+
+function callIntentName(text){
+ const m=text.match(/\b(?:call|phone|ring)\s+(?:my\s+)?(.+?)(?:\s+please)?$/i);
+ if(!m)return '';
+ const name=m[1].trim();
+ if(!name||/^(someone|a person|them|him|her|the office)$/i.test(name))return '';
+ return name;
 }
 
 // KELVIN LANGUAGE CORE
 function answer(q){
- const s=String(q||'')
-  .toLowerCase()
-  .replace(/[’']/g,'')
-  .replace(/[^\p{L}\p{N}\s]/gu,' ')
-  .replace(/\s+/g,' ')
-  .trim();
-
+ const s=String(q||'').toLowerCase().replace(/[’']/g,'')
+  .replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
  const has=(...words)=>words.some(w=>s.includes(w));
-
  const pending=data.tasks.filter(t=>!t.done);
  const completed=data.tasks.filter(t=>t.done);
-
  const personal=data.transactions.filter(t=>t.kind==='personal');
  const business=data.transactions.filter(t=>t.kind==='business');
+ const total=(entries,type)=>entries.filter(t=>!type||t.type===type)
+  .reduce((sum,t)=>sum+Number(t.amount||0),0);
 
- const total=(entries,type)=>
-  entries.filter(t=>!type||t.type===type)
-   .reduce((sum,t)=>sum+Number(t.amount||0),0);
-
- if(/^(hi|hello|hey|habari|mambo|niaje|sasa|good morning|good afternoon|good evening)$/.test(s)){
+ if(/^(hi|hello|hey|habari|mambo|niaje|sasa|good morning|good afternoon|good evening)$/.test(s))
   return 'Hello! It is lovely to talk with you. How can I help you today?';
- }
-
- if(has('how are you','how are things','uko aje','habari yako')){
+ if(has('how are you','how are things','uko aje','habari yako'))
   return 'I am doing well and ready to help. How is your day going?';
- }
-
- if(has('thank you','thanks','asante','shukran')){
+ if(has('thank you','thanks','asante','shukran'))
   return 'You are most welcome! I am always ready to help.';
- }
-
- if(has('who are you','your name','introduce yourself')){
+ if(has('who are you','your name','introduce yourself'))
   return 'I am KELVIN AI, your personal and business assistant. I can help organise your day and understand your financial records.';
- }
+ if(has('what can you do','help me','your abilities','what do you understand'))
+  return 'I can organise tasks, save spoken reminders, check your schedules, summarise personal and business finances, and help you open the phone dialler for calls.';
 
- if(has('what can you do','help me','your abilities','what do you understand')){
-  return 'I can help you with daily tasks, completed work, personal finances, business finances, income, expenses and balances. You can ask me naturally, just as you would ask another person.';
- }
-
- if(has('task','tasks','todo','to do','my day','schedule','duties','nisaidie kupanga siku','kazi zangu','majukumu')){
-  if(has('completed','finished','done','nimemaliza')){
+ if(has('task','tasks','todo','to do','my day','schedule','duties','kazi zangu','majukumu')){
+  if(has('completed','finished','done','nimemaliza'))
    return `You have completed ${completed.length} tasks. You still have ${pending.length} pending tasks.`;
-  }
-
-  if(has('how many','number','count','remaining','left','pending')){
+  if(has('how many','number','count','remaining','left','pending'))
    return `You have ${pending.length} pending tasks and ${completed.length} completed tasks.`;
-  }
-
-  if(pending.length===0){
-   return 'You have no pending tasks. Well done!';
-  }
-
+  if(pending.length===0)return 'You have no pending tasks. Well done!';
   return `You have ${pending.length} pending tasks. Your next priorities are: ${pending.slice(0,5).map((t,i)=>`${i+1}. ${t.title}`).join('; ')}.`;
  }
 
- const book=has('personal','my own','privately','binafsi','yangu binafsi')
-  ?'personal'
-  :has('business','biashara','company','shop','businesses')
-   ?'business'
-   :null;
-
- const entries=book==='personal'?personal:
-  book==='business'?business:data.transactions;
-
- const bookName=book==='personal'?'personal':
-  book==='business'?'business':'combined';
+ const book=has('personal','my own','privately','binafsi','yangu binafsi')?'personal':
+  has('business','biashara','company','shop','businesses')?'business':null;
+ const entries=book==='personal'?personal:book==='business'?business:data.transactions;
+ const bookName=book||'combined';
 
  if(has('balance','how much money','how much do i have','available money','pesa zangu','my money','net worth')){
   if(book)return `Your ${bookName} balance is ${money(balance(book))}.`;
-
   return `Your combined personal and business balance is ${money(balance('personal')+balance('business'))}. Your personal balance is ${money(balance('personal'))}, and your business balance is ${money(balance('business'))}.`;
  }
-
- if(has('income','earned','earnings','revenue','sales','money received','mapato')){
+ if(has('income','earned','earnings','revenue','sales','money received','mapato'))
   return `Your ${bookName} income recorded is ${money(total(entries,'income'))}.`;
- }
-
- if(has('expense','expenses','spent','spending','cost','costs','paid out','money used','matumizi')){
+ if(has('expense','expenses','spent','spending','cost','costs','paid out','money used','matumizi'))
   return `Your ${bookName} expenses recorded are ${money(total(entries,'expense'))}.`;
- }
-
- if(has('transaction','transactions','financial records','records')){
+ if(has('transaction','transactions','financial records','records'))
   return `I found ${entries.length} transactions in your ${bookName} records: income of ${money(total(entries,'income'))} and expenses of ${money(total(entries,'expense'))}.`;
- }
-
- if(has('finance','financial summary','money summary','my finances','pesa')){
+ if(has('finance','financial summary','money summary','my finances','pesa'))
   return `Here is your financial summary. Personal balance: ${money(balance('personal'))}. Business balance: ${money(balance('business'))}. Combined balance: ${money(balance('personal')+balance('business'))}.`;
- }
-
- if(has('what time','current time','time is it')){
+ if(has('what time','current time','time is it'))
   return 'The time on your device is '+new Date().toLocaleTimeString();
- }
-
- if(has('what date','today date','todays date','what day')){
-  return 'Today is '+new Date().toLocaleDateString('en-KE',{
-   weekday:'long',year:'numeric',month:'long',day:'numeric'
-  });
- }
-
- return 'I am still learning how to understand that expression. Try asking me in another way. You can ask about your tasks, personal money, business money, income, expenses or balances.';
+ if(has('what date','today date','todays date','what day'))
+  return 'Today is '+new Date().toLocaleDateString('en-KE',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ return 'I am still learning how to understand that expression. You can ask about tasks, personal money, business money, income, expenses or balances. You can also tell me to add a task or reminder.';
 }
 
-// CHAT FORM
-$('chatForm').addEventListener('submit',function(e){
- e.preventDefault();
-
- const input=$('chatInput');
- const message=input.value.trim();
-
- if(!message)return;
-
+// PROCESS TYPED AND SPOKEN MESSAGES
+async function processMessage(message){
  addBubble(message,'me');
 
- const reply=answer(message);
- addBubble(reply);
+ const callName=callIntentName(message);
+ if(callName){
+  pendingCallName=callName;
+  $('callStatus').textContent=`You asked to call ${callName}. Tap Choose contact to select that person from your contacts.`;
+  addBubble(`I can help you call ${callName}. Please tap Choose contact to select the correct person. I will not place the call without your confirmation.`);
+  return;
+ }
 
+ if(looksLikeTaskCommand(message)){
+  const reply=await handleTaskCommand(message);
+  addBubble(reply);
+  return;
+ }
+
+ addBubble(answer(message));
+}
+
+$('chatForm').addEventListener('submit',async function(e){
+ e.preventDefault();
+ const input=$('chatInput');
+ const message=input.value.trim();
+ if(!message)return;
  input.value='';
- input.focus();
+ await processMessage(message);
 });
 
 // MICROPHONE AND HANDS-FREE VOICE
-const SpeechRecognition=
- window.SpeechRecognition||window.webkitSpeechRecognition;
-
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const micBtn=$('micBtn');
 const handsFreeBtn=$('handsFreeBtn');
 
 function startListening(){
- if(!recognition||recognitionRunning||speechPlaying)return;
-
+ if(!recognition||recognitionRunning||speechPlaying||!handsFreeActive&&micBtn.dataset.manual!=='yes')return;
  try{
   recognition.start();
-  recognitionRunning=true;
-  micBtn.textContent='Listening...';
  }catch(error){
   recognitionRunning=false;
   micBtn.textContent='🎙️ Speak';
  }
 }
 
-if(SpeechRecognition&&micBtn){
+if(SpeechRecognition){
  recognition=new SpeechRecognition();
-
  recognition.lang='en-KE';
  recognition.continuous=false;
  recognition.interimResults=false;
@@ -789,105 +851,84 @@ if(SpeechRecognition&&micBtn){
 
  micBtn.addEventListener('click',()=>{
   handsFreeActive=false;
-  awaitingCommand=false;
-  if(handsFreeBtn)handsFreeBtn.textContent='Hands-free OFF';
+  handsFreeBtn.textContent='Hands-free OFF';
+  micBtn.dataset.manual='yes';
   startListening();
  });
 
- if(handsFreeBtn){
-  handsFreeBtn.addEventListener('click',()=>{
-   handsFreeActive=!handsFreeActive;
-   awaitingCommand=false;
+ handsFreeBtn.addEventListener('click',()=>{
+  handsFreeActive=!handsFreeActive;
+  micBtn.dataset.manual='';
+  handsFreeBtn.textContent=handsFreeActive?'Hands-free ON':'Hands-free OFF';
+  if(handsFreeActive){
+   addBubble('Hands-free mode is on. Say “Hello Kelvin” followed by your instruction, or say “Hello Kelvin” and then wait for my reply.');
+   startListening();
+  }else if(recognitionRunning){
+   try{recognition.stop();}catch(error){}
+  }
+ });
 
-   handsFreeBtn.textContent=handsFreeActive?'Hands-free ON':'Hands-free OFF';
-
-   if(handsFreeActive){
-    startListening();
-   }else if(recognitionRunning){
-    try{recognition.stop();}catch(error){}
-   }
-  });
- }
-
- recognition.onresult=event=>{
+ recognition.onresult=async event=>{
   const spoken=event.results[event.results.length-1][0].transcript.trim();
-
   if(!spoken)return;
 
   if(!handsFreeActive){
-   $('chatInput').value=spoken;
-   $('chatForm').requestSubmit();
+   micBtn.dataset.manual='';
+   await processMessage(spoken);
    return;
   }
 
-  const wakePattern=/\bhello\s+kelvin\b/i;
-
+  const wakePattern=/\b(?:hello\s+kelvin|hey\s+kelvin|kelvin)\b/i;
   if(wakePattern.test(spoken)){
    const command=spoken.replace(wakePattern,'').trim();
-
    if(command){
-    awaitingCommand=false;
-    $('chatInput').value=command;
-    $('chatForm').requestSubmit();
+    await processMessage(command);
    }else{
-    awaitingCommand=true;
     clearTimeout(commandTimeout);
     commandTimeout=setTimeout(()=>{
-     awaitingCommand=false;
-    },10000);
-
-    addBubble('Hello! I am listening. What can I help you with?');
+     addBubble('I did not hear an instruction. Say Hello Kelvin again when you are ready.');
+    },12000);
+    addBubble('Yes, I am listening. What would you like me to do?');
    }
-
    return;
   }
 
-  if(awaitingCommand){
-   awaitingCommand=false;
-   clearTimeout(commandTimeout);
-   $('chatInput').value=spoken;
-   $('chatForm').requestSubmit();
+  if(handsFreeActive){
+   addBubble('Please start your instruction with “Hello Kelvin” so I know you are speaking to me.');
   }
  };
 
  recognition.onerror=event=>{
   recognitionRunning=false;
   micBtn.textContent='🎙️ Speak';
-
   if(event.error==='not-allowed'||event.error==='service-not-allowed'){
    handsFreeActive=false;
-   if(handsFreeBtn)handsFreeBtn.textContent='Hands-free OFF';
-   alert('Please allow microphone access in your browser settings.');
+   handsFreeBtn.textContent='Hands-free OFF';
+   addBubble('Microphone permission was denied. Please allow microphone access in your browser or Android site settings.');
+  }else if(event.error==='audio-capture'){
+   addBubble('I cannot access a microphone. Check your phone microphone and browser permissions.');
   }
  };
 
  recognition.onend=()=>{
   recognitionRunning=false;
   micBtn.textContent='🎙️ Speak';
-
   if(handsFreeActive&&!speechPlaying){
    setTimeout(()=>startListening(),1000);
   }
  };
-
 }else{
- if(micBtn){
-  micBtn.textContent='Microphone unavailable';
-  micBtn.disabled=true;
- }
- if(handsFreeBtn){
-  handsFreeBtn.textContent='Not supported';
-  handsFreeBtn.disabled=true;
- }
+ micBtn.textContent='Microphone unavailable';
+ micBtn.disabled=true;
+ handsFreeBtn.textContent='Not supported';
+ handsFreeBtn.disabled=true;
 }
 
-// TEST VOICE BUTTON
 $('voiceBtn').addEventListener('click',()=>{
  if(!('speechSynthesis'in window)){
-  alert('Voice is not supported by this browser.');
+  alert('Voice output is not supported by this browser.');
   return;
  }
-
  speakReply('Hello. I am KELVIN AI. How can I help you today?');
 });
 
@@ -906,22 +947,17 @@ $('exportBtn').addEventListener('click',()=>{
 });
 
 $('csvBtn').addEventListener('click',()=>{
- const rows=[
-  ['Book','Type','Amount KES','Category','Date','Note'],
-  ...data.transactions.map(t=>[t.kind,t.type,t.amount,t.category,t.date,t.note])
- ];
-
- download(
-  'kelvin-ai-transactions.csv',
+ const rows=[['Book','Type','Amount KES','Category','Date','Note'],
+  ...data.transactions.map(t=>[t.kind,t.type,t.amount,t.category,t.date,t.note])];
+ download('kelvin-ai-transactions.csv',
   rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n'),
-  'text/csv'
- );
+  'text/csv');
 });
 
 // SIGN OUT
 $('signOutBtn').addEventListener('click',async()=>{
  if(confirm('Sign out of KELVIN AI?')){
-  await sb.auth.signOut();
+  if(sb)await sb.auth.signOut();
   location.reload();
  }
 });
@@ -929,7 +965,6 @@ $('signOutBtn').addEventListener('click',async()=>{
 // LOGIN SCREEN
 function showLogin(){
  const root=$('login-root');
-
  root.innerHTML=`
   <div id="kelvin-login">
    <div class="panel">
@@ -952,7 +987,6 @@ function showLogin(){
  const password=$('login-password');
  const message=$('login-message');
  const submit=$('login-submit');
-
  let registering=false;
 
  $('login-toggle').onclick=()=>{
@@ -967,23 +1001,18 @@ function showLogin(){
   e.preventDefault();
   submit.disabled=true;
   message.textContent='Please wait…';
-
   try{
    const result=registering
     ?await sb.auth.signUp({email:email.value.trim(),password:password.value})
     :await sb.auth.signInWithPassword({email:email.value.trim(),password:password.value});
-
    if(result.error)throw result.error;
-
    if(registering&&!result.data.session){
     message.textContent='Account created. Check your email to confirm, then sign in.';
     return;
    }
-
    session=result.data.session;
    box.remove();
    await startApp();
-
   }catch(err){
    message.textContent=err.message;
   }finally{
@@ -996,15 +1025,9 @@ function showLogin(){
    message.textContent='Enter your email address first.';
    return;
   }
-
-  const {error}=await sb.auth.resetPasswordForEmail(
-   email.value.trim(),
-   {redirectTo:location.origin+location.pathname}
-  );
-
-  message.textContent=error
-   ?error.message
-   :'If the account exists, a password reset email has been sent.';
+  const {error}=await sb.auth.resetPasswordForEmail(email.value.trim(),
+   {redirectTo:location.origin+location.pathname});
+  message.textContent=error?error.message:'If the account exists, a password reset email has been sent.';
  };
 }
 
@@ -1016,7 +1039,6 @@ async function startApp(){
   cloudReady=false;
   $('storageStatus').textContent='Cloud sync error: '+err.message;
   $('accountStatus').textContent=session?.user?.email||'Signed in';
-
   alert('You are signed in, but cloud records could not be loaded. Please check your Supabase tables and internet connection. Details: '+err.message);
  }
 }
@@ -1025,33 +1047,23 @@ async function startApp(){
 (async function boot(){
  try{
   const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
-
   sb=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-
   const {data:authData,error}=await sb.auth.getSession();
   if(error)throw error;
-
   session=authData.session;
-
-  if(session){
-   await startApp();
-  }else{
-   showLogin();
-  }
+  if(session)await startApp();
+  else showLogin();
 
   sb.auth.onAuthStateChange((_event,newSession)=>{
    session=newSession;
-
    if(!newSession){
     cloudReady=false;
     showLogin();
    }
   });
-
  }catch(err){
   $('storageStatus').textContent='Connection failed: '+err.message;
   $('accountStatus').textContent='Not connected';
-
   alert('KELVIN AI could not connect to Supabase. Check your internet connection and project settings. '+err.message);
  }
 })();
@@ -1065,7 +1077,6 @@ if('serviceWorker'in navigator){
  });
 }
 
-// INITIAL DISPLAY
 render();
 </script>
 </body>
