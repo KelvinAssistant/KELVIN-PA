@@ -139,6 +139,17 @@ async function loadCloud(){
  $('storageStatus').textContent='Connected — tasks and both finance books sync to the cloud.';
  $('accountStatus').textContent=session.user.email||'Signed in';
 }
+// KELVIN CHAT MESSAGE DISPLAY
+function addBubble(message, type = '') {
+  const chat = $('chat');
+  const bubble = document.createElement('div');
+
+  bubble.className = 'bubble ' + type;
+  bubble.textContent = message;
+
+  chat.appendChild(bubble);
+  chat.scrollTop = chat.scrollHeight;
+}
 // KELVIN LANGUAGE CORE 1.0
 function answer(q) {
   const s = String(q || '')
