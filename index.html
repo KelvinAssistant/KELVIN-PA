@@ -323,42 +323,12 @@ $('chatForm').addEventListener('submit', function(e) {
 
   input.value = '';
   input.focus();
-});const SpeechRecognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition;
-
-const micBtn = $('micBtn');
-
-if (SpeechRecognition) {
-  const recognition = new SpeechRecognition();
-
-  recognition.lang = 'en-KE';
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-
-  micBtn.addEventListener('click', function() {
-    recognition.start();
-    micBtn.textContent = 'Listening...';
-  });
-
-  recognition.onresult = function(event) {
-    $('chatInput').value =
-      event.results[0][0].transcript;
-
-    $('chatForm').requestSubmit();
-  };
-
-  recognition.onerror = function() {
-    micBtn.textContent = '🎙️ Speak';
-  };
-
-  recognition.onend = function() {
-    micBtn.textContent = '🎙️ Speak';
-  };
-
-} else {
-  micBtn.textContent = 'Microphone unavailable';
-  micBtn.disabled = true;
-}
+});<form class="chatform" id="chatForm">
+  <input id="chatInput" placeholder="Ask about tasks or finances…" required>
+  <button class="btn" type="button" id="micBtn">🎙️ Speak</button>
+  <button class="btn" type="button" id="handsFreeBtn">Hands-free OFF</button>
+  <button class="btn primary">Send</button>
+</form>
 $('voiceBtn').onclick=()=>{if(!('speechSynthesis'in window)){alert('Voice is not supported by this browser.');return}let u=new SpeechSynthesisUtterance('Hello. I am KELVIN AI. How can I help you today?');u.lang='en-KE';let v=speechSynthesis.getVoices().find(x=>/female|woman/i.test(x.name));if(v)u.voice=v;speechSynthesis.speak(u)};
 $('exportBtn').onclick=()=>download('kelvin-ai-backup.json',JSON.stringify(data,null,2),'application/json');
 $('csvBtn').onclick=()=>{let rows=[['Book','Type','Amount KES','Category','Date','Note'],...data.transactions.map(t=>[t.kind,t.type,t.amount,t.category,t.date,t.note])];download('kelvin-ai-transactions.csv',rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
