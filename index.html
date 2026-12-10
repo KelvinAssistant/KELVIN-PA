@@ -264,15 +264,22 @@ function answer(q) {
 }
 
 // Conversation handler
-$('chatForm').onsubmit = e => {
+$('chatForm').addEventListener('submit', function(e) {
   e.preventDefault();
-  const q = $('chatInput').value.trim();
-  if (!q) return;
 
-  addBubble(q, 'me');
-  addBubble(answer(q));
-  $('chatInput').value = '';
-};
+  const input = $('chatInput');
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  addBubble(message, 'me');
+
+  const reply = answer(message);
+  addBubble(reply);
+
+  input.value = '';
+  input.focus();
+});
 $('voiceBtn').onclick=()=>{if(!('speechSynthesis'in window)){alert('Voice is not supported by this browser.');return}let u=new SpeechSynthesisUtterance('Hello. I am KELVIN AI. How can I help you today?');u.lang='en-KE';let v=speechSynthesis.getVoices().find(x=>/female|woman/i.test(x.name));if(v)u.voice=v;speechSynthesis.speak(u)};
 $('exportBtn').onclick=()=>download('kelvin-ai-backup.json',JSON.stringify(data,null,2),'application/json');
 $('csvBtn').onclick=()=>{let rows=[['Book','Type','Amount KES','Category','Date','Note'],...data.transactions.map(t=>[t.kind,t.type,t.amount,t.category,t.date,t.note])];download('kelvin-ai-transactions.csv',rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
