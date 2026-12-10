@@ -88,4 +88,127 @@ $('csvBtn').onclick=()=>{let rows=[['Book','Type','Amount KES','Category','Date'
 function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();
+/* KELVIN AI - Login and registration */
+(async function () {
+  let sb;
+  for (let i = 0; i < 100; i++) {
+    sb = window.kelvinSupabase;
+    if (sb) break;
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+
+  if (!sb) {
+    alert("KELVIN AI could not connect to Supabase. Please refresh.");
+    return;
+  }
+
+  const { data: current } = await sb.auth.getSession();
+  if (current.session) return;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #kelvin-login {
+      position:fixed; inset:0; z-index:999999;
+      background:#071426; color:white; display:flex;
+      align-items:center; justify-content:center;
+      padding:20px; font-family:system-ui,sans-serif;
+    }
+    #kelvin-login .panel {
+      width:100%; max-width:390px; padding:26px;
+      background:#102440; border:1px solid #294564;
+      border-radius:18px;
+    }
+    #kelvin-login input, #kelvin-login button {
+      width:100%; padding:13px; margin:7px 0;
+      border-radius:9px; font-size:15px; box-sizing:border-box;
+    }
+    #kelvin-login input {background:#081a30;color:white;border:1px solid #294564}
+    #kelvin-login button {background:#3988ff;color:white;border:0;font-weight:bold}
+    #kelvin-login .secondary {background:#294564}
+    #kelvin-login p {color:#b9cce2;line-height:1.5}
+  `;
+  document.head.appendChild(style);
+
+  const box = document.createElement("div");
+  box.id = "kelvin-login";
+  box.innerHTML = `
+    <div class="panel">
+      <h1 style="text-align:center;color:#69a8ff">KELVIN AI</h1>
+      <p style="text-align:center">Your personal and business assistant</p>
+      <h2 id="login-title">Welcome back</h2>
+      <form id="login-form">
+        <input id="login-email" type="email"
+          placeholder="Email address" required>
+        <input id="login-password" type="password"
+          placeholder="Password" minlength="6" required>
+        <button id="login-submit">Sign in</button>
+      </form>
+      <button class="secondary" id="login-toggle">Create an account</button>
+      <button class="secondary" id="login-reset">Forgot password?</button>
+      <p id="login-message" role="status"></p>
+    </div>
+  `;
+  document.body.appendChild(box);
+
+  const email = box.querySelector("#login-email");
+  const password = box.querySelector("#login-password");
+  const message = box.querySelector("#login-message");
+  const submit = box.querySelector("#login-submit");
+  let registering = false;
+
+  box.querySelector("#login-toggle").onclick = () => {
+    registering = !registering;
+    box.querySelector("#login-title").textContent =
+      registering ? "Create your account" : "Welcome back";
+    submit.textContent = registering ? "Register" : "Sign in";
+    box.querySelector("#login-toggle").textContent =
+      registering ? "Back to sign in" : "Create an account";
+    message.textContent = "";
+  };
+
+  box.querySelector("#login-form").onsubmit = async e => {
+    e.preventDefault();
+    submit.disabled = true;
+    message.textContent = "Please wait...";
+
+    try {
+      const result = registering
+        ? await sb.auth.signUp({
+            email: email.value.trim(),
+            password: password.value
+          })
+        : await sb.auth.signInWithPassword({
+            email: email.value.trim(),
+            password: password.value
+          });
+
+      if (result.error) throw result.error;
+
+      if (registering && !result.data.session) {
+        message.textContent =
+          "Account created. Check your email to confirm, then sign in.";
+      } else {
+        box.remove();
+      }
+    } catch (err) {
+      message.textContent = err.message;
+    } finally {
+      submit.disabled = false;
+    }
+  };
+
+  box.querySelector("#login-reset").onclick = async () => {
+    if (!email.value.trim()) {
+      message.textContent = "Enter your email address first.";
+      return;
+    }
+    const { error } = await sb.auth.resetPasswordForEmail(
+      email.value.trim(),
+      { redirectTo: location.origin + location.pathname }
+    );
+    message.textContent = error
+      ? error.message
+      : "If the account exists, a password reset email has been sent.";
+  };
+})();
 </script></body></html>
