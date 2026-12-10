@@ -44,6 +44,19 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <footer>KELVIN AI · Fresh starter release · Keep backups of important records</footer>
 </main>
 <script>
+// KELVIN AI - Supabase connection
+(async function () {
+  const { createClient } = await import(
+    'https://esm.sh/@supabase/supabase-js@2'
+  );
+
+  window.kelvinSupabase = createClient(
+    'https://rsbvuetgeflafdjxffwa.supabase.co/rest/v1/',
+    'sb_publishable_IpzWs0FZhnXQIoJ6i4YKCg_UCtmezn4' 
+  );
+
+  console.log('KELVIN AI: Supabase connected');
+})();  
 const $=id=>document.getElementById(id), today=new Date().toISOString().slice(0,10);
 let data=JSON.parse(localStorage.getItem('kelvin-ai-data')||'{"tasks":[],"transactions":[]}');
 $('pdate').value=$('bdate').value=today;
