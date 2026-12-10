@@ -88,4 +88,17 @@ $('csvBtn').onclick=()=>{let rows=[['Book','Type','Amount KES','Category','Date'
 function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();
+// KELVIN AI - Supabase connection
+(async function () {
+  const { createClient } = await import(
+    'https://esm.sh/@supabase/supabase-js@2'
+  );
+
+  window.kelvinSupabase = createClient(
+    'YOUR_SUPABASE_PROJECT_URL',
+    'YOUR_SUPABASE_PUBLISHABLE_KEY'
+  );
+
+  console.log('KELVIN AI: Supabase connected');
+})();  
 </script></body></html>
